@@ -16,9 +16,12 @@
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
 #cam{object-fit:cover;transition:opacity .5s}
+#cam.mirror{transform:scaleX(-1)}
 #env{display:none}
 #gl,#fx,#hands{pointer-events:none}
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
+#fillLight{position:fixed;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 44px 18px rgba(238,250,255,.85),inset 0 0 115px 38px rgba(94,224,255,.42);border:6px solid rgba(245,252,255,.9);transition:opacity .35s}
+#fillLight[hidden]{display:none}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
 .panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
@@ -61,8 +64,11 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 #chip i.ok{background:#3dff9a}
 #menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
 #menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
-#menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
+#menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden],.hudb[hidden]{display:none}
 .hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
+#torchBtn{left:162px}
+#fillBtn{left:162px}
+#torchBtn:not([hidden]) ~ #fillBtn{left:236px}
 #shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
 #shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(255,255,255,.3);-webkit-touch-callout:default}
 #shot p{margin:0;color:#cdd5ea}
@@ -110,6 +116,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="world"></div>
 <canvas id="fx"></canvas>
 <canvas id="hands"></canvas>
+<div id="fillLight" hidden></div>
 
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
@@ -131,6 +138,14 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
+    <h3>Camera &amp; Lighting</h3>
+    <div class="row">
+      <button data-act="flipCam" id="bCam">📷 Camera: Rear</button>
+      <button data-act="lightMode" id="bLightMode">Light Mode: Auto</button>
+      <button data-act="nightBoost" id="bNightBoost" class="sel">Night Boost: Auto</button>
+      <button data-act="torch" id="bTorch" hidden>🔦 Torch: Off</button>
+      <button data-act="fillLight" id="bFill">💡 Fill Light: Off</button>
+    </div>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -146,6 +161,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <button id="menuBtn" data-act="menu">Menu</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
+  <button id="torchBtn" class="hudb" data-act="torch" hidden aria-label="Toggle torch">🔦</button>
+  <button id="fillBtn" class="hudb" data-act="fillLight" hidden aria-label="Toggle fill light">💡</button>
   <div id="shot" hidden><img id="shotImg" alt="SK Vision snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
@@ -212,6 +229,96 @@ function scrOf(v){ tv.copy(v).project(camera); return [(tv.x + 1) / 2 * W, (1 - 
 function rayDir(x, y){ return new THREE.Vector3(x / W * 2 - 1, -(y / H) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize(); }
 function fwd(){ return new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); }
 function flatFwd(){ const f = fwd(); f.y *= 0.5; return f.normalize(); }
+
+/* ---------- camera stream, hardware low-light boost & fill light ---------- */
+let camFacing = 'environment', camStream = null, videoTrack = null, camCaps = {};
+let torchOn = false, nightBoostOn = true, fillLightOn = false, fillSuggested = false;
+let lightMode = 'auto'; // 'auto' | 'day' | 'night'
+let isNight = false, avgLuma = 128, lastLumaT = 0, lastMpNight = null;
+
+function syncLightUI(){
+  const hasTorch = !!(camCaps && camCaps.torch);
+  const hasExp = !!(camCaps && (camCaps.exposureCompensation || camCaps.exposureMode));
+  $('#bCam').textContent = camFacing === 'user' ? '📷 Camera: Front' : '📷 Camera: Rear';
+  $('#bTorch').hidden = !hasTorch;
+  $('#torchBtn').hidden = !hasTorch;
+  $('#bTorch').textContent = '🔦 Torch: ' + (torchOn ? 'On' : 'Off');
+  $('#bTorch').classList.toggle('sel', torchOn);
+  $('#torchBtn').classList.toggle('sel', torchOn);
+  $('#bNightBoost').hidden = !hasExp;
+  $('#bNightBoost').textContent = 'Night Boost: ' + (nightBoostOn ? 'Auto' : 'Off');
+  $('#bNightBoost').classList.toggle('sel', nightBoostOn);
+  $('#bFill').textContent = '💡 Fill Light: ' + (fillLightOn ? 'On' : 'Off');
+  $('#bFill').classList.toggle('sel', fillLightOn);
+  $('#fillBtn').hidden = !(camFacing === 'user' || fillLightOn);
+  $('#fillBtn').classList.toggle('sel', fillLightOn);
+  $('#fillLight').hidden = !fillLightOn;
+  const lmLabel = lightMode === 'auto' ? 'Auto' : lightMode === 'night' ? 'Night' : 'Day';
+  $('#bLightMode').textContent = 'Light Mode: ' + lmLabel;
+  $('#bLightMode').classList.toggle('sel', lightMode !== 'auto');
+}
+
+async function applyTorch(on){
+  if (!videoTrack || !camCaps || !camCaps.torch) return toast('Torch is not available on this camera');
+  try {
+    await videoTrack.applyConstraints({advanced: [{torch: on}]});
+    torchOn = on;
+    syncLightUI();
+  } catch {
+    torchOn = false;
+    syncLightUI();
+    toast('Could not toggle torch on this device');
+  }
+}
+
+function applyExposure(night){
+  if (!videoTrack || !camCaps) return;
+  try {
+    const adv = {};
+    if (camCaps.exposureCompensation){
+      const ec = camCaps.exposureCompensation;
+      let val = (nightBoostOn && night) ? ec.max * 0.6 : 0;
+      val = Math.min(ec.max, Math.max(ec.min, val));
+      if (ec.step) val = Math.round(val / ec.step) * ec.step;
+      adv.exposureCompensation = val;
+    }
+    if (camCaps.exposureMode && Array.isArray(camCaps.exposureMode)){
+      if (camCaps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+    }
+    if (Object.keys(adv).length){
+      videoTrack.applyConstraints({advanced: [adv]}).catch(() => {});
+    }
+  } catch {}
+}
+
+function setFillLight(on){
+  fillLightOn = on;
+  syncLightUI();
+}
+
+async function startCamera(facing = camFacing){
+  if (camStream){
+    try { camStream.getTracks().forEach(t => t.stop()); } catch {}
+    camStream = null; videoTrack = null; camCaps = {}; torchOn = false;
+  }
+  const constraints = {audio: false, video: {facingMode: {ideal: facing}, width: {ideal: 1280}, height: {ideal: 720}}};
+  let s;
+  try { s = await navigator.mediaDevices.getUserMedia(constraints); }
+  catch { s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: facing}}); }
+  camStream = s;
+  camFacing = facing;
+  cam.srcObject = s;
+  cam.classList.toggle('mirror', camFacing === 'user');
+  await cam.play();
+  lastT = -1;
+  fillSuggested = false;
+  videoTrack = s.getVideoTracks()[0] || null;
+  try {
+    camCaps = (videoTrack && typeof videoTrack.getCapabilities === 'function') ? (videoTrack.getCapabilities() || {}) : {};
+  } catch { camCaps = {}; }
+  syncLightUI();
+  applyExposure(isNight);
+}
 
 /* ---------- floating screens ---------- */
 const panels = [];
@@ -631,6 +738,29 @@ let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
+  flipCam: async () => {
+    const next = camFacing === 'environment' ? 'user' : 'environment';
+    try { await startCamera(next); toast(next === 'user' ? 'Switched to Front camera' : 'Switched to Rear camera'); }
+    catch { toast('Could not switch camera on this device'); }
+  },
+  torch: () => applyTorch(!torchOn),
+  nightBoost: () => {
+    nightBoostOn = !nightBoostOn;
+    syncLightUI();
+    applyExposure(isNight);
+    toast(nightBoostOn ? 'Night exposure boost: Auto' : 'Night exposure boost: Off');
+  },
+  fillLight: () => {
+    setFillLight(!fillLightOn);
+    toast(fillLightOn ? 'Fill light on' : 'Fill light off');
+  },
+  lightMode: () => {
+    lightMode = lightMode === 'auto' ? 'day' : lightMode === 'day' ? 'night' : 'auto';
+    if (lightMode === 'day') setNightState(false);
+    else if (lightMode === 'night') setNightState(true);
+    syncLightUI();
+    toast('Light mode: ' + (lightMode === 'auto' ? 'Auto' : lightMode === 'night' ? 'Night' : 'Day'));
+  },
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
@@ -751,32 +881,132 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => { if (drag && touchDrag) dragTo(e.clientX, e.clientY); });
 document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
 
-/* ---------- hand tracking ---------- */
+/* ---------- hand tracking + adaptive low-light pre-processing ---------- */
 let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function toScr(p){
   const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh);
-  return [p.x * vw * s + (W - vw * s) / 2, p.y * vh * s + (H - vh * s) / 2];
+  const px = camFacing === 'user' ? 1 - p.x : p.x;
+  return [px * vw * s + (W - vw * s) / 2, p.y * vh * s + (H - vh * s) / 2];
 }
+
+/* offscreen canvases: 320x240 low-light enhancer + 64x48 fast luma sampler */
+const procC = document.createElement('canvas'); procC.width = 320; procC.height = 240;
+const procX = procC.getContext('2d', {willReadFrequently: true});
+const lumaC = document.createElement('canvas'); lumaC.width = 64; lumaC.height = 48;
+const lumaX = lumaC.getContext('2d', {willReadFrequently: true});
+const supportsCtxFilter = (() => {
+  try { procX.filter = 'brightness(1.1)'; const ok = procX.filter !== 'none'; procX.filter = 'none'; return ok; }
+  catch { return false; }
+})();
+
+function syncMpConfidence(night){
+  if (!hl || lastMpNight === night) return;
+  lastMpNight = night;
+  const conf = night ? 0.35 : 0.55;
+  try {
+    Promise.resolve(hl.setOptions({
+      minHandDetectionConfidence: conf,
+      minHandPresenceConfidence: conf,
+      minTrackingConfidence: conf
+    })).catch(() => {});
+  } catch {}
+}
+
+function setNightState(night){
+  if (night === isNight) return;
+  isNight = night;
+  applyExposure(isNight);
+  syncMpConfidence(isNight);
+  if (isNight && camFacing === 'user' && !fillLightOn && !fillSuggested){
+    fillSuggested = true;
+    toast('Dark room detected — tap 💡 Fill Light to brighten your hand');
+  }
+}
+
+function sampleLuma(now){
+  if (now - lastLumaT < 500 || cam.readyState < 2 || !cam.videoWidth) return;
+  lastLumaT = now;
+  try {
+    lumaX.drawImage(cam, 0, 0, 64, 48);
+    const d = lumaX.getImageData(0, 0, 64, 48).data;
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < d.length; i += 16){
+      sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      cnt++;
+    }
+    avgLuma = cnt ? sum / cnt : 128;
+    if (lightMode === 'auto'){
+      const nextNight = isNight ? avgLuma < 84 : avgLuma < 68;
+      setNightState(nextNight);
+    } else {
+      setNightState(lightMode === 'night');
+    }
+  } catch {}
+}
+
+function enhanceFrame(){
+  if (supportsCtxFilter){
+    procX.filter = 'brightness(1.75) contrast(1.35)';
+    procX.drawImage(cam, 0, 0, 320, 240);
+    procX.filter = 'none';
+  } else {
+    procX.drawImage(cam, 0, 0, 320, 240);
+    const img = procX.getImageData(0, 0, 320, 240), d = img.data;
+    for (let i = 0; i < d.length; i += 4){
+      d[i]     = Math.min(255, Math.max(0, ((d[i]     - 128) * 1.35 + 128) * 1.75));
+      d[i + 1] = Math.min(255, Math.max(0, ((d[i + 1] - 128) * 1.35 + 128) * 1.75));
+      d[i + 2] = Math.min(255, Math.max(0, ((d[i + 2] - 128) * 1.35 + 128) * 1.75));
+    }
+    procX.putImageData(img, 0, 0);
+  }
+  return procC;
+}
+
 async function loadHands(st){
   const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   const {FilesetResolver, HandLandmarker} = await import(base + '/vision_bundle.mjs');
   const files = await FilesetResolver.forVisionTasks(base + '/wasm');
   const opts = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d},
-    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5});
+    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .55, minHandPresenceConfidence: .55, minTrackingConfidence: .55});
   try { hl = await HandLandmarker.createFromOptions(files, opts('GPU')); }
   catch { st('GPU busy, using CPU…'); hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
+  lastMpNight = false;
+  syncMpConfidence(isNight);
 }
 let handsPaused = false;
 function track(now){
   if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT) return;
   lastT = cam.currentTime;
-  try { res = hl.detectForVideo(cam, now); frames++; } catch {}
+  sampleLuma(now);
+  try {
+    const src = isNight ? enhanceFrame() : cam;
+    res = hl.detectForVideo(src, now);
+    frames++;
+  } catch {}
 }
 
+/* adaptive velocity-based One-Euro cursor smoother + 180ms hand-loss grace */
 const cur = {x: 0, y: 0, on: false};
+const euro = {x: 0, y: 0, dx: 0, dy: 0, init: false};
+const HAND_LOSS_GRACE = 0.18;
+let handLostT = 0;
+function euroAlpha(cutoff, dt){ const r = 2 * Math.PI * cutoff * Math.max(dt, 1e-3); return r / (r + 1); }
+function smoothCursor(tx, ty, dt){
+  if (!euro.init){ euro.x = tx; euro.y = ty; euro.dx = 0; euro.dy = 0; euro.init = true; return [tx, ty]; }
+  const step = Math.max(dt, 1e-3), dA = euroAlpha(1.0, step);
+  euro.dx += dA * (((tx - euro.x) / step) - euro.dx);
+  euro.dy += dA * (((ty - euro.y) / step) - euro.dy);
+  const speed = Math.hypot(euro.dx, euro.dy);
+  const minCut = isNight ? (pinching ? 0.9 : 1.2) : (pinching ? 1.4 : 1.8);
+  const a = euroAlpha(minCut + 0.008 * speed, step);
+  euro.x += a * (tx - euro.x);
+  euro.y += a * (ty - euro.y);
+  return [euro.x, euro.y];
+}
+
 let pinching = false, hoverEl = null, pend = null;
 let palmT = 0, palmPos = null, palmLock = false, fistT = 0;
 let dwellEl = null, dwellT = 0, dwellDone = null;
@@ -839,16 +1069,25 @@ function handle(dt){
   const hd = (res && (res.handednesses || res.handedness)) || [];
   const hands = ((res && res.landmarks) || []).map((lm, i) => {
     const P = lm.map(toScr), n = hd[i] && hd[i][0] && hd[i][0].categoryName;
-    P.side = n ? (((n === 'Left') !== swapLR) ? 'L' : 'R') : '?'; return P;
+    P.side = n ? ((((n === 'Left') !== swapLR) !== (camFacing === 'user')) ? 'L' : 'R') : '?'; return P;
   });
   hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
   sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
-    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
+    handLostT += dt;
+    if (pinching && handLostT < HAND_LOSS_GRACE){
+      hx.beginPath(); hx.arc(cur.x, cur.y, 9, 0, 7);
+      hx.lineWidth = 3; hx.strokeStyle = mode === 'draw' ? penColor : '#5ee0ff'; hx.stroke();
+      hx.fillStyle = mode === 'draw' ? penColor : '#5ee0ff'; hx.fill();
+      return [];
+    }
+    if (pinching) pinchEnd();
+    cur.on = false; euro.init = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     for (const o of panels) o.element.classList.remove('aim');
     return [];
   }
+  handLostT = 0;
   if (showSkel) hands.forEach(P => drawHand(P, dist(P[0], P[9])));
   const P = hands[0], size = dist(P[0], P[9]) || 1, pd = dist(P[4], P[8]) / size;
   const ext = (t, p) => dist(P[0], P[t]) > dist(P[0], P[p]) * 1.12;
@@ -856,8 +1095,9 @@ function handle(dt){
 
   // cursor: fingertip when pointing, between thumb and index otherwise
   const tx = pointing ? P[8][0] : (P[4][0] + P[8][0]) / 2, ty = pointing ? P[8][1] : (P[4][1] + P[8][1]) / 2;
-  if (!cur.on){ cur.x = tx; cur.y = ty; cur.on = true; }
-  const k = pinching ? .4 : .55; cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
+  if (!cur.on){ euro.init = false; cur.on = true; }
+  const [sx, sy] = smoothCursor(tx, ty, dt);
+  cur.x = sx; cur.y = sy;
 
   // pinch (looser than v1 so it catches easier)
   if (!pinching && pd < .33) pinchStart(size);
@@ -991,7 +1231,11 @@ const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', wx: '', web
 function snapshot(){
   const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
   const x = c.getContext('2d'); x.scale(DPR, DPR);
-  if (world === 'room' && cam.videoWidth){ const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh); x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); }
+  if (world === 'room' && cam.videoWidth){
+    const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh);
+    if (camFacing === 'user'){ x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); x.restore(); }
+    else { x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); }
+  }
   else { x.drawImage(env, 0, 0, W, H); }
   for (const [k, o] of Object.entries(NAMED)){
     const el = o.element; if (el.hidden) continue;
@@ -1032,7 +1276,7 @@ function loop(now){
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
     $('#dot').classList.toggle('ok', tips.length > 0);
-    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off');
+    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` + (isNight ? ' · 🌙' : ' · ☀️') : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off');
   }
   requestAnimationFrame(loop);
 }
@@ -1053,8 +1297,7 @@ $('#go').addEventListener('click', async () => {
   } catch { motionOK = false; }
   try {
     st('Opening camera…');
-    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
-    cam.srcObject = s; await cam.play();
+    await startCamera('environment');
   } catch {
     st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
   }
