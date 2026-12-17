@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>SK Vision</title>
 <style>
-/* VOICE: playful tech demo, Quest-like calm glass
+/* VOICE: futuristic dark-glass spatial OS
    IDEA: a mixed-reality headset home screen living in your room
-   PICTURE: floating glass screens + real 3D objects over the live camera, ghost hands
-   COLOUR and TYPE: near-black glass, white ink, cyan #5ee0ff accent; system UI font
-   LAYOUT: full-bleed camera, 3D panels, small HUD chip + menu sheet + tool bars */
-:root{--acc:#5ee0ff;--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
+   PICTURE: floating pure-black glass screens + real 3D objects over live camera, ghost hands
+   COLOUR and TYPE: pure-black translucent glass, crisp white ink, neon cyan #5ee0ff accent
+   LAYOUT: full-bleed camera, responsive 3D panels, compact HUD + two-tier radial app ring */
+:root{--acc:#5ee0ff;--glass:rgba(6,8,14,.82);--glass2:rgba(5,7,12,.9);--border:rgba(255,255,255,.14);--ink:#f7faff;--muted:#b8c4dc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
@@ -24,87 +24,94 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #fillLight[hidden]{display:none}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
-.panel.aim{outline-color:rgba(94,224,255,.45)}
-.panel.held{outline-color:var(--acc)}
+.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid var(--border);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 26px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.08);outline:2px solid transparent;outline-offset:4px;transition:outline-color .15s,border-color .15s,box-shadow .15s}
+.panel.aim{outline-color:rgba(94,224,255,.55);border-color:rgba(94,224,255,.48);box-shadow:0 0 28px rgba(94,224,255,.22),0 26px 70px rgba(0,0,0,.64),inset 0 1px 0 rgba(94,224,255,.2)}
+.panel.held{outline-color:var(--acc);border-color:var(--acc);box-shadow:0 0 38px rgba(94,224,255,.42),0 26px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(94,224,255,.35)}
 .panel[hidden]{display:none}
-.scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.scr{position:relative;border-radius:16px;overflow:hidden;background:#03050a;aspect-ratio:16/9;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.08)}
 .scr iframe{width:100%;height:100%;border:0;display:block}
+.scr iframe[hidden],.ytCover[hidden]{display:none}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
+.ytCover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(110% 90% at 50% 15%,rgba(94,224,255,.16) 0%,rgba(6,8,14,.95) 68%);cursor:pointer;transition:background .15s,transform .12s}
+.ytCover.hover{background:radial-gradient(110% 90% at 50% 15%,rgba(94,224,255,.3) 0%,rgba(6,8,14,.92) 70%)}
+.ytCover.flash{transform:scale(.97)}
+.ytPlayIcon{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:34px;padding-left:5px;background:rgba(94,224,255,.18);border:2px solid var(--acc);color:var(--acc);box-shadow:0 0 26px rgba(94,224,255,.32)}
+.ytCover b{font-size:24px;letter-spacing:-.01em;color:var(--ink)}
+.ytCover span{font-size:16px;color:var(--muted)}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
-.grab::after{content:"";width:150px;height:9px;border-radius:9px;background:rgba(255,255,255,.4)}
-.held .grab::after{background:var(--acc)}
+.grab::after{content:"";width:150px;height:8px;border-radius:9px;background:rgba(255,255,255,.32);transition:background .15s,box-shadow .15s}
+.held .grab::after{background:var(--acc);box-shadow:0 0 12px rgba(94,224,255,.7)}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
-button.hover{background:rgba(94,224,255,.25);border-color:var(--acc)}
-button.flash{transform:scale(.92);background:var(--acc);color:#001018}
+button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s,border-color .12s,box-shadow .12s}
+button.hover{background:rgba(94,224,255,.22);border-color:var(--acc);box-shadow:0 0 16px rgba(94,224,255,.28)}
+button.flash{transform:scale(.93);background:var(--acc);color:#001018;border-color:var(--acc)}
 .wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wbar{margin-bottom:10px}.wlinks{margin-top:10px}
-.btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px}
-.wbox{position:relative;height:540px;border-radius:16px;overflow:hidden;background:#fff}
+.btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;min-height:54px;padding:0 20px}
+.wbox{position:relative;height:540px;border-radius:16px;overflow:hidden;background:#0a0d14;border:1px solid rgba(255,255,255,.08)}
 .wbox iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
-.wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#334;font-size:17px;text-align:center}
-.info h2{margin:2px 4px 10px;font-size:24px;line-height:1.1}
-.info p{margin:0 4px 9px;font-size:17px;color:#cdd5ea}
+.wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#8f9bb4;font-size:16px;text-align:center}
+.info h2{margin:2px 4px 10px;font-size:24px;line-height:1.1;letter-spacing:-.01em}
+.info p{margin:0 4px 9px;font-size:17px;color:var(--muted)}
 .info b{color:var(--acc)}
-.clk{display:grid;gap:2px;padding:6px 10px}.clk b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em}.clk span{font-size:19px;color:#cdd5ea}
+.clk{display:grid;gap:2px;padding:6px 10px}.clk b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.clk span{font-size:19px;color:var(--muted)}
 .wx{display:grid;gap:6px;padding:4px 8px}
 .wxTop{display:flex;align-items:center;justify-content:space-between}
-.wxTop b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.wxTop b{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .wxTop span{font-size:54px;line-height:1}
 #wxC{font-size:20px;font-weight:600}
-.sub{font-size:16px;color:#aab4cc}
-.hrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;text-align:center;font-size:15px;color:#cdd5ea}
-.hrs div{background:rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
+.sub{font-size:16px;color:var(--muted)}
+.hrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;text-align:center;font-size:15px;color:var(--muted)}
+.hrs div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
 .hrs i{display:block;font-style:normal;font-size:22px}
 #hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-#chip{display:inline-flex;gap:10px;align-items:center;background:rgba(0,0,0,.5);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5}
+#chip{display:inline-flex;gap:10px;align-items:center;background:var(--glass2);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;color:#eaf1ff;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #chip i{width:9px;height:9px;border-radius:50%;background:#ff5d6c;display:inline-block}
-#chip i.ok{background:#3dff9a}
-#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
-#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
+#chip i.ok{background:#3dff9a;box-shadow:0 0 8px rgba(61,255,154,.75)}
+#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass2);border-color:rgba(94,224,255,.28);min-height:60px;padding:0 26px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass2);border:1px solid rgba(94,224,255,.22);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08)}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden],.hudb[hidden]{display:none}
-.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
+.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass2);border:1px solid var(--border);min-height:60px;width:62px;padding:0;font-size:24px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
 #torchBtn{left:162px}
 #fillBtn{left:162px}
 #torchBtn:not([hidden]) ~ #fillBtn{left:236px}
-#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
-#shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(255,255,255,.3);-webkit-touch-callout:default}
-#shot p{margin:0;color:#cdd5ea}
+#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(3,5,10,.92);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
+#shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(94,224,255,.35);-webkit-touch-callout:default}
+#shot p{margin:0;color:var(--muted)}
 .pctl{position:absolute;top:-92px;right:10px;display:flex;gap:12px}
-.pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass)}
+.pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass2)}
 #flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
 #ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
-.app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.3);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
-.app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
-.rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
-.app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
+.app{position:absolute;min-height:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.28);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.55);transition:transform .14s,border-color .14s,box-shadow .14s}
+#ring.pop .app{animation:pop .32s cubic-bezier(.2,1.4,.4,1) both}
+.app span{display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
+.app.hover{transform:scale(1.18);border-color:var(--acc);box-shadow:0 0 18px rgba(94,224,255,.65);z-index:2}
+.app.hover span{display:block;font-size:14px;background:rgba(5,7,12,.88);border:1px solid rgba(94,224,255,.35);padding:3px 8px;border-radius:8px}
 @keyframes pop{from{transform:scale(0);opacity:0}}
-.kout{min-height:60px;background:rgba(0,0,0,.45);border-radius:14px;padding:14px 18px;font-size:26px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.kout{min-height:60px;background:rgba(0,0,0,.58);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 18px;font-size:26px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
 .kcar{display:inline-block;width:2px;height:30px;background:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .krow{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
 .key{min-width:62px;min-height:62px;padding:0;font-size:24px;border-radius:14px}
 .key.wide{min-width:260px;font-size:18px}
-.kgo{background:var(--acc);color:#001018}
+.kgo{background:var(--acc);color:#001018;border-color:var(--acc)}
 .krow button:not(.key){min-height:56px}
-#menu h3{margin:4px 0 0;font-size:15px;color:#aab4cc;font-weight:600}
+#menu h3{margin:4px 0 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0c0;font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-button.sel{border-color:var(--acc);color:var(--acc)}
-#url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:0 14px;min-height:54px}
-.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);border-radius:22px;padding:10px;max-width:520px;margin:auto}
+button.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.12);box-shadow:0 0 14px rgba(94,224,255,.2)}
+#url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:0 14px;min-height:54px}
+.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass2);border:1px solid var(--border);border-radius:22px;padding:10px;max-width:520px;margin:auto;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
 .sw.sel{border-color:#fff}
-#score{font:700 22px/54px inherit;padding:0 10px}
-#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
-#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
-#start .card{max-width:440px;text-align:left}
+#score{font:700 22px/54px inherit;padding:0 10px;font-variant-numeric:tabular-nums}
+#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(5,7,12,.9);border:1px solid rgba(94,224,255,.28);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#0c263a 0%,#03050a 62%)}
+#start .card{max-width:440px;text-align:left;background:rgba(6,8,14,.76);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:24px;box-shadow:0 28px 80px rgba(0,0,0,.7)}
 #start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
 #start h1 span{color:var(--acc)}
-#start p{color:#c3cce0;margin:0 0 14px;font-size:17px}
-#start ul{margin:0 0 22px;padding-left:20px;color:#c3cce0}
-#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0}
+#start p{color:#c9d3e8;margin:0 0 14px;font-size:17px}
+#start ul{margin:0 0 22px;padding-left:20px;color:#b8c4dc}
+#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0;box-shadow:0 0 24px rgba(94,224,255,.35)}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -150,8 +157,18 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
     <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
-    <h3>Screens</h3>
-    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="wx" id="bWx">Hide weather</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="swapLR">Swap left/right</button><button data-act="resetLayout">Reset layout</button><button data-act="beep">Sound test</button></div>
+    <h3>Screens &amp; Controls</h3>
+    <div class="row">
+      <button data-act="recenter">Bring all here</button>
+      <button data-act="gyro" id="bGyro" class="sel">Gyro: On</button>
+      <button data-act="uiSfx" id="bSfx" class="sel">UI SFX: On</button>
+      <button data-act="wx" id="bWx">Hide weather</button>
+      <button data-act="clearObj">Remove 3D objects</button>
+      <button data-act="skel">Hide hands</button>
+      <button data-act="swapLR">Swap left/right</button>
+      <button data-act="resetLayout">Reset layout</button>
+      <button data-act="beep">Sound test</button>
+    </div>
     <h3>Drawings</h3>
     <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
     <h3>Play a YouTube link</h3>
@@ -170,11 +187,11 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="start">
   <div class="card">
     <h1>SK <span>Vision</span></h1>
-    <p>Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
+    <p>Your phone as a mixed-reality spatial workstation. Camera passthrough, adaptive hand tracking, floating screens, 3D objects and games, all in the browser.</p>
     <ul>
-      <li>Open this in Safari and allow camera, motion and location (for weather)</li>
-      <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
-      <li>Good light makes hand tracking much better</li>
+      <li>Allow camera, motion and location (for local weather &amp; maps)</li>
+      <li>Use rear or front camera — drag empty space to look around if motion is off</li>
+      <li>Adaptive Day/Night tracking + Torch &amp; Fill Light work in any room</li>
     </ul>
     <button id="go">Start</button>
     <div id="st"></div>
@@ -189,38 +206,107 @@ const $ = s => document.querySelector(s);
 const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
 let W = innerWidth, H = innerHeight;
+const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || Math.min(innerWidth, innerHeight) < 900;
 const DPR = Math.min(devicePixelRatio || 1, 2);
 const UP = new THREE.Vector3(0, 1, 0);
 
+/* ---------- subtle Web Audio UI feedback ---------- */
+let sfxOn = true, uiAC = null;
+function initAudio(){
+  if (uiAC){ if (uiAC.state === 'suspended') uiAC.resume().catch(() => {}); return uiAC; }
+  try { uiAC = new (window.AudioContext || window.webkitAudioContext)(); } catch { uiAC = null; }
+  return uiAC;
+}
+function uiTick(kind = 'click'){
+  if (!sfxOn || !uiAC || uiAC.state !== 'running') return;
+  try {
+    const t = uiAC.currentTime, o = uiAC.createOscillator(), g = uiAC.createGain();
+    o.type = kind === 'hover' ? 'sine' : 'triangle';
+    const f0 = kind === 'hover' ? 640 : kind === 'pinch' ? 540 : 880;
+    const f1 = kind === 'hover' ? 780 : kind === 'pinch' ? 980 : 1240;
+    const dur = kind === 'hover' ? 0.022 : 0.038;
+    const vol = kind === 'hover' ? 0.024 : 0.055;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(uiAC.destination);
+    o.start(t); o.stop(t + dur + 0.005);
+  } catch {}
+}
+addEventListener('pointerdown', initAudio, {passive: true});
+
 /* ---------- renderers: CSS3D for screens, WebGL for 3D objects ---------- */
-const camera = new THREE.PerspectiveCamera(66, W / H, 1, 20000);
+const camera = new THREE.PerspectiveCamera(H > W ? 76 : 62, W / H, 1, 20000);
 const scene = new THREE.Scene(), glScene = new THREE.Scene();
 const css = new CSS3DRenderer(); $('#world').appendChild(css.domElement);
-const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: true});
-gl.setPixelRatio(DPR); gl.setClearColor(0x000000, 0);
+const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: !isMobile});
+gl.setPixelRatio(Math.min(DPR, isMobile ? 1.5 : 2)); gl.setClearColor(0x000000, 0);
 glScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(800, 1600, 900); glScene.add(sun);
+
+const panels = [];
+let envDirty = true;
+const focal = () => (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+
+function measurePanel(o){
+  if (!o || o.element.hidden) return;
+  const w = o.element.offsetWidth, h = o.element.offsetHeight;
+  if (w > 0 && h > 0){ o.userData.w = w; o.userData.h = h; }
+}
+function measureAllPanels(){ for (const o of panels) measurePanel(o); }
+
+function safeDistFor(o, desired){
+  const pw = o.userData.w || o.userData.baseW || 600;
+  const aspect = Math.max(0.35, W / Math.max(H, 1));
+  const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const minD = (pw / 0.86) / (2 * halfTan * aspect);
+  return THREE.MathUtils.clamp(Math.max(desired, minD), 480, 3000);
+}
+
+function applyResponsiveMetrics(){
+  const portrait = H > W;
+  camera.fov = portrait ? 76 : 62;
+  camera.aspect = W / H;
+  camera.updateProjectionMatrix();
+  for (const o of panels){
+    const bw = o.userData.baseW || 600;
+    const w = portrait ? Math.min(bw, Math.max(320, Math.round(bw * 0.86))) : bw;
+    o.element.style.width = w + 'px';
+    const wb = o.element.querySelector('.wbox');
+    if (wb && !o.element.classList.contains('spp')) wb.style.height = portrait ? '420px' : '540px';
+  }
+  measureAllPanels();
+}
+
 function resize(){
   W = innerWidth; H = innerHeight;
-  camera.aspect = W / H; camera.updateProjectionMatrix();
   css.setSize(W, H); gl.setSize(W, H, false);
   for (const c of [hc, env, fxc]){ c.width = W * DPR; c.height = H * DPR; }
   for (const x of [hx, ex, fx]) x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  envDirty = true;
+  if (panels.length) applyResponsiveMetrics();
+  if (typeof buildRing === 'function') buildRing();
 }
-addEventListener('resize', resize); resize();
-const focal = () => (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+addEventListener('resize', resize);
 
-/* ---------- phone motion -> camera direction ---------- */
-let ori = null, motionOK = false;
-const qT = new THREE.Quaternion(), qz = new THREE.Quaternion(), E = new THREE.Euler();
+/* ---------- phone motion + touch-drag look-around ---------- */
+let ori = null, motionOK = false, gyroOn = true;
+let panYaw = 0, panPitch = 0;
+const qT = new THREE.Quaternion(), qz = new THREE.Quaternion(), qPan = new THREE.Quaternion(), E = new THREE.Euler();
 const q1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), Z = new THREE.Vector3(0, 0, 1);
 addEventListener('deviceorientation', e => { if (e.alpha != null) ori = e; });
 function updCam(){
-  if (ori){
+  if (gyroOn && ori){
     const d = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d;
     E.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ');
     qT.setFromEuler(E); qT.multiply(q1); qT.multiply(qz.setFromAxisAngle(Z, -so));
+    if (Math.abs(panYaw) > 1e-4){ qPan.setFromAxisAngle(UP, panYaw); qT.premultiply(qPan); }
     if (camera.quaternion.angleTo(qT) > 0.004) camera.quaternion.slerp(qT, 0.4);
+  } else {
+    E.set(panPitch, panYaw, 0, 'YXZ');
+    qT.setFromEuler(E);
+    if (camera.quaternion.angleTo(qT) > 0.002) camera.quaternion.slerp(qT, 0.45);
   }
   camera.updateMatrixWorld();
 }
@@ -321,46 +407,65 @@ async function startCamera(facing = camFacing){
 }
 
 /* ---------- floating screens ---------- */
-const panels = [];
 function makePanel(html, w, cls, dist){
   const el = document.createElement('div');
   el.className = 'panel ' + (cls || ''); el.style.width = w + 'px'; el.innerHTML = html;
-  const o = new CSS3DObject(el); o.userData.dist = dist || 1600; el._obj = o; scene.add(o); panels.push(o); return o;
+  const o = new CSS3DObject(el);
+  o.userData.dist = dist || 1600;
+  o.userData.baseDist = o.userData.dist;
+  o.userData.baseW = w;
+  o.userData.w = w;
+  o.userData.h = Math.round(w * 0.65);
+  el._obj = o; scene.add(o); panels.push(o); return o;
 }
 const q = (o, s) => o.element.querySelector(s);
+const DEFAULT_YT = 'aqz-KE-bpKQ';
+let pendingYtId = DEFAULT_YT;
 const vid = makePanel(`
-  <div class="scr"><iframe class="yt" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="scr">
+    <div class="ytCover" data-act="ytLoadDefault">
+      <div class="ytPlayIcon">▶</div>
+      <b>YouTube Spatial Cinema</b>
+      <span>Tap or Pinch to Load Video</span>
+    </div>
+    <iframe class="yt" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  </div>
   <div class="grab"></div>
   <div class="bar">
     <button data-act="back">−10s</button><button data-act="play" class="playB">Play</button><button data-act="fwd">+10s</button>
     <button data-act="flat" data-p="vid">👆 Touch</button><button data-act="mute" class="muteB">Sound on</button><button data-act="closer">Bigger</button><button data-act="farther">Smaller</button>
-  </div>`, 760, '', 1950);
+  </div>`, 760, '', 1850);
 const info = makePanel(`
   <h2>Hand controls</h2>
   <p><b>Point</b> your index finger at a button and hold still to click</p>
   <p><b>Pinch</b> thumb + index also clicks</p>
   <p><b>Pinch + hold</b> on a screen to move it, on a 3D object to spin it</p>
   <p><b>Both hands pinching</b>, pull apart to resize</p>
-  <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
+  <p><b>Open palm, hold still</b> for the app ring</p>`, 400, 'info', 1450);
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
-    <a class="btn wOpen" target="_blank" rel="noopener">Open in Safari</a><button data-act="flat" data-p="web">👆 Touch</button><button data-act="wClose">Close</button></div>
-  <div class="wbox"><iframe class="wf" referrerpolicy="no-referrer"></iframe><div class="wtip">Blank page? That site blocks being opened inside other apps. Tap "Open in Safari".</div></div>
-  <div class="wlinks">${[['Wikipedia','https://en.m.wikipedia.org/wiki/Virtual_reality'],['Maps','https://maps.google.com/maps?q=Coimbatore&output=embed'],['OpenStreetMap','https://www.openstreetmap.org/export/embed.html?bbox=76.90,10.98,77.02,11.06&layer=mapnik'],['Hacker News','https://news.ycombinator.com/'],['Example','https://example.com/']]
-    .map(([n, u]) => `<button data-act="wGo" data-u="${u}">${n}</button>`).join('')}</div>`, 720, 'webp', 1300);
+    <a class="btn wOpen" target="_blank" rel="noopener">Open in Browser</a><button data-act="flat" data-p="web">👆 Touch</button><button data-act="wClose">Close</button></div>
+  <div class="wbox"><iframe class="wf" referrerpolicy="no-referrer"></iframe><div class="wtip">Blank page? That site blocks being opened inside other apps. Tap "Open in Browser".</div></div>
+  <div class="wlinks">
+    <button data-act="wGo" data-u="https://en.m.wikipedia.org/wiki/Virtual_reality">Wikipedia</button>
+    <button data-act="maps">Maps</button>
+    <button data-act="wOsm">OpenStreetMap</button>
+    <button data-act="wGo" data-u="https://news.ycombinator.com/">Hacker News</button>
+    <button data-act="wGo" data-u="https://example.com/">Example</button>
+  </div>`, 720, 'webp', 1350);
 web.element.hidden = true;
 const KROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const kb = makePanel(`<div class="kout"><span class="ktext"></span><i class="kcar"></i></div>
   ${KROWS.map(r => `<div class="krow">${[...r].map(c => `<button class="key" data-act="key" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}
   <div class="krow"><button class="key" data-act="key" data-k=".">.</button><button class="key" data-act="key" data-k="/">/</button><button class="key wide" data-act="key" data-k=" ">space</button><button class="key" data-act="key" data-k="-">-</button><button class="key" data-act="bksp">⌫</button></div>
-  <div class="krow"><button data-act="kClear">Clear</button><button data-act="kGo" class="kgo">Search / Go</button><button data-act="kYT">Play YT link</button><button data-act="kStock">Stock chart</button><button data-act="kClose">Close</button></div>`, 760, 'kbp', 1350);
+  <div class="krow"><button data-act="kClear">Clear</button><button data-act="kGo" class="kgo">Search / Go</button><button data-act="kYT">Play YT link</button><button data-act="kStock">Stock chart</button><button data-act="kClose">Close</button></div>`, 760, 'kbp', 1400);
 kb.element.hidden = true;
 const PLAYLISTS = [['Top Hits', '37i9dQZF1DXcBWIGoYBM5M'], ['Top 50 India', '37i9dQZEVXbLZ52XmnySJg'], ['Top 50 Global', '37i9dQZEVXbMDoHDwVN2tF'], ['Lofi beats', '37i9dQZF1DWWQRwui0ExPn']];
 const sp = makePanel(`
   <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">♫ Spotify</b><button data-act="flat" data-p="sp">👆 Touch</button><button data-act="spClose">Close</button></div>
   <div class="wbox" style="height:380px;background:#121212"><div class="spHost"></div></div>
   <div class="bar" style="margin-top:10px"><button data-act="spBack">−15s</button><button data-act="spToggle" class="spPlay">Play</button><button data-act="spFwd">+15s</button></div>
-  <div class="wlinks">${PLAYLISTS.map(([n, id]) => `<button data-act="spList" data-id="${id}">${n}</button>`).join('')}</div>`, 720, 'spp', 1300);
+  <div class="wlinks">${PLAYLISTS.map(([n, id]) => `<button data-act="spList" data-id="${id}">${n}</button>`).join('')}</div>`, 720, 'spp', 1350);
 sp.element.hidden = true;
 let spCtl = null, spPaused = true, spPos = 0, spQueued = null;
 function spInit(){
@@ -431,11 +536,14 @@ const stocks = makePanel(`
   <div class="wbox" style="background:#131722"><iframe class="stf" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <div class="wlinks">${SYMS.map(([n, s]) => `<button data-act="stSym" data-s="${s}" data-n="${n}">${n}</button>`).join('')}</div>
   <p class="sub" style="margin:10px 6px 6px">Indian stocks (NSE/BSE) can't be shown inside other apps. Tap one with your finger to open it in TradingView:</p>
-  <div class="wlinks">${INDIA.map(([n, s]) => `<a class="btn" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}">${n} ↗</a>`).join('')}</div>`, 760, 'stockp', 1300);
+  <div class="wlinks">${INDIA.map(([n, s]) => `<a class="btn" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}">${n} ↗</a>`).join('')}</div>`, 760, 'stockp', 1400);
 stocks.element.hidden = true;
+let lastStockSrc = '';
 function stockChart(sym, name){
   q(stocks, '.stTitle').textContent = name || sym;
-  q(stocks, '.stf').src = 'https://s.tradingview.com/widgetembed/?symbol=' + encodeURIComponent(sym) + '&interval=D&theme=dark&style=1&locale=in&hidesidetoolbar=1&symboledit=1&saveimage=0&withdateranges=1';
+  lastStockSrc = 'https://s.tradingview.com/widgetembed/?symbol=' + encodeURIComponent(sym) + '&interval=D&theme=dark&style=1&locale=in&hidesidetoolbar=1&symboledit=1&saveimage=0&withdateranges=1';
+  q(stocks, '.stf').src = lastStockSrc;
+  scheduleSave();
 }
 function stockOverview(){
   q(stocks, '.stTitle').textContent = 'Markets';
@@ -443,21 +551,31 @@ function stockOverview(){
     tabs: [{title: 'US', symbols: [{s: 'NASDAQ:AAPL', d: 'Apple'}, {s: 'NASDAQ:NVDA', d: 'Nvidia'}, {s: 'NASDAQ:MSFT', d: 'Microsoft'}, {s: 'NASDAQ:TSLA', d: 'Tesla'}]},
            {title: 'Crypto', symbols: [{s: 'BITSTAMP:BTCUSD', d: 'Bitcoin'}, {s: 'BITSTAMP:ETHUSD', d: 'Ethereum'}]},
            {title: 'Forex & gold', symbols: [{s: 'FX_IDC:USDINR', d: 'USD/INR'}, {s: 'FX:EURUSD', d: 'EUR/USD'}, {s: 'TVC:GOLD', d: 'Gold'}, {s: 'TVC:USOIL', d: 'Crude oil'}]}]};
-  q(stocks, '.stf').src = 'https://s.tradingview.com/embed-widget/market-overview/?locale=en#' + encodeURIComponent(JSON.stringify(cfg));
+  lastStockSrc = 'https://s.tradingview.com/embed-widget/market-overview/?locale=en#' + encodeURIComponent(JSON.stringify(cfg));
+  q(stocks, '.stf').src = lastStockSrc;
+  scheduleSave();
 }
 let kText = '';
 const kShow = () => { q(kb, '.ktext').textContent = kText; };
-function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); }
+function front(o, yOff = 0, yaw = 0){
+  o.element.hidden = false; toggleMenu(false);
+  measurePanel(o);
+  const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff;
+  o.userData.dist = safeDistFor(o, o.userData.dist);
+  place(o, d.normalize(), o.userData.dist);
+  requestAnimationFrame(() => measurePanel(o));
+  scheduleSave();
+}
 const webHist = [];
 function openWeb(u, push = true){
   if (!/^https?:\/\//i.test(u)) u = /\.[a-z]{2,}(\/|$)/i.test(u) && !/\s/.test(u) ? 'https://' + u : 'https://en.m.wikipedia.org/w/index.php?search=' + encodeURIComponent(u);
   if (push) webHist.push(u);
-  q(web, '.wf').src = u; q(web, '.wOpen').href = u; toast('Loading… if it stays blank, tap Open in Safari');
-  if (web.element.hidden) front(web);
+  q(web, '.wf').src = u; q(web, '.wOpen').href = u; toast('Loading… if it stays blank, tap Open in Browser');
+  if (web.element.hidden) front(web); else scheduleSave();
 }
-const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
+const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp', 1450);
 const wx = makePanel(`<div class="wx"><div class="wxTop"><b class="wxT">--°</b><span class="wxI">⛅</span></div>
-  <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div></div>`, 380, 'wxp');
+  <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div></div>`, 380, 'wxp', 1450);
 
 function tickClock(){
   const d = new Date();
@@ -468,24 +586,45 @@ tickClock(); setInterval(tickClock, 5000);
 
 function place(o, dir, dist){ o.position.copy(dir).normalize().multiplyScalar(dist); o.lookAt(0, 0, 0); }
 function layout(){
-  const f = flatFwd();
-  place(vid, fwd(), vid.userData.dist);
-  place(info, f.clone().applyAxisAngle(UP, -1.3), info.userData.dist);
-  place(web, f.clone().applyAxisAngle(UP, -0.7), web.userData.dist);
-  place(clock, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, .22, 0)), clock.userData.dist);
-  place(wx, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, -.2, 0)), wx.userData.dist);
+  const f = flatFwd(), portrait = H > W;
+  const vidD = safeDistFor(vid, portrait ? 1750 : 1850);
+  const sideD = safeDistFor(clock, portrait ? 1500 : 1550);
+  const webD = safeDistFor(web, portrait ? 1550 : 1380);
+  vid.userData.dist = vidD; info.userData.dist = sideD; web.userData.dist = webD;
+  clock.userData.dist = sideD; wx.userData.dist = sideD;
+  place(vid, fwd(), vidD);
+  place(info, f.clone().applyAxisAngle(UP, portrait ? -1.05 : -1.12), sideD);
+  place(web, f.clone().applyAxisAngle(UP, portrait ? -0.58 : -0.62), webD);
+  place(clock, f.clone().applyAxisAngle(UP, portrait ? 0.56 : 0.58).add(new THREE.Vector3(0, .2, 0)), sideD);
+  place(wx, f.clone().applyAxisAngle(UP, portrait ? 0.56 : 0.58).add(new THREE.Vector3(0, -.2, 0)), sideD);
+  measureAllPanels();
 }
-function resizeP(o, k){ o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000); place(o, o.position.clone(), o.userData.dist); }
+function resizeP(o, k){
+  o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000);
+  place(o, o.position.clone(), o.userData.dist);
+  scheduleSave();
+}
 
-/* ---------- weather (Open-Meteo, no key) ---------- */
+/* ---------- weather & geolocation (Open-Meteo, no hardcoded city) ---------- */
+let userCoords = null;
 const WMO = c => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['⛅', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Fog'] :
   c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Snow'] : c <= 82 ? ['🌦️', 'Showers'] : ['⛈️', 'Thunderstorm'];
 async function loadWeather(){
-  let lat = 11.0168, lon = 76.9558, name = 'Coimbatore';
+  let lat = null, lon = null;
   try {
     const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, {timeout: 8000, maximumAge: 600000}));
-    lat = p.coords.latitude; lon = p.coords.longitude; name = '';
+    lat = p.coords.latitude; lon = p.coords.longitude;
+    userCoords = {lat, lon};
   } catch {}
+  if (lat == null || lon == null){
+    q(wx, '.wxT').textContent = '--°';
+    q(wx, '.wxI').textContent = '⛅';
+    q(wx, '.wxC').textContent = 'Location off';
+    q(wx, '.wxL').textContent = 'Allow location access for local weather & maps';
+    q(wx, '.wxH').innerHTML = '';
+    measurePanel(wx);
+    return;
+  }
   try {
     const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=2&timezone=auto`);
     const d = await r.json(), c = d.current, [ic, txt] = WMO(c.weather_code);
@@ -497,27 +636,32 @@ async function loadWeather(){
       const i = i0 + k, t = d.hourly.time[i]; if (!t) return '';
       return `<div>${t.slice(11, 13)}h<i>${WMO(d.hourly.weather_code[i])[0]}</i>${Math.round(d.hourly.temperature_2m[i])}°</div>`;
     }).join('');
-    if (!name){
-      try {
-        const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
-        name = g.city || g.locality || g.principalSubdivision || 'Your location';
-      } catch { name = 'Your location'; }
-    }
+    let name = 'Your location';
+    try {
+      const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
+      name = g.city || g.locality || g.principalSubdivision || 'Your location';
+    } catch {}
     q(wx, '.wxL').textContent = `${name} · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`;
+    measurePanel(wx);
   } catch { q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
 }
 
-/* ---------- YouTube via the embed's postMessage API ---------- */
-let ytState = -1, ytTime = 0, muted = true;
+/* ---------- YouTube via lazy embed + postMessage API ---------- */
+let ytState = -1, ytTime = 0, muted = true, ytId = '';
 const yt = () => q(vid, '.yt');
 function ytCmd(func, args = []){ yt().contentWindow && yt().contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); }
-let ytId = '';
 function loadYT(id){
-  ytId = id; const f = yt(); muted = true; ytState = -1; ytTime = 0;
+  ytId = id; pendingYtId = id;
+  const f = yt(), cov = q(vid, '.ytCover');
+  if (cov) cov.hidden = true;
+  f.hidden = false;
+  muted = true; ytState = -1; ytTime = 0;
   const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
   f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
   f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
   syncBtns();
+  measurePanel(vid);
+  scheduleSave();
 }
 addEventListener('message', e => {
   if (!/youtube/.test(e.origin)) return;
@@ -535,12 +679,17 @@ function parseId(s){
   return m ? m[1] : (/^[\w-]{11}$/.test(s) ? s : null);
 }
 
-/* ---------- space world ---------- */
+/* ---------- space world (mobile star budget + orientation cache) ---------- */
 let world = 'room', showSkel = true;
-const stars = Array.from({length: 1400}, () => ({v: new THREE.Vector3().randomDirection().multiplyScalar(8000), s: Math.random() * 1.6 + .3, a: Math.random() * .7 + .3}));
+const STAR_COUNT = isMobile ? 450 : 1100;
+const stars = Array.from({length: STAR_COUNT}, () => ({v: new THREE.Vector3().randomDirection().multiplyScalar(8000), s: Math.random() * 1.6 + .3, a: Math.random() * .7 + .3}));
 const nebulas = [[0.6, 0.2, -1, '94,224,255'], [-1, 0.4, 0.2, '190,110,255'], [0.2, -0.3, 1, '255,120,170'], [0.3, 1, 0.2, '80,140,255']]
   .map(([x, y, z, c]) => ({v: new THREE.Vector3(x, y, z).normalize().multiplyScalar(8000), c}));
+const lastEnvQ = new THREE.Quaternion(0, 0, 0, 0);
 function drawEnv(){
+  if (!envDirty && camera.quaternion.angleTo(lastEnvQ) < 0.0015) return;
+  lastEnvQ.copy(camera.quaternion);
+  envDirty = false;
   ex.fillStyle = '#03050b'; ex.fillRect(0, 0, W, H);
   for (const n of nebulas){
     const [x, y, z] = scrOf(n.v);
@@ -559,7 +708,9 @@ function drawEnv(){
 }
 function setWorld(m){
   world = m; cam.style.opacity = m === 'room' ? 1 : 0; env.style.display = m === 'space' ? 'block' : 'none';
+  if (m === 'space') envDirty = true;
   $('#bRoom').classList.toggle('sel', m === 'room'); $('#bSpace').classList.toggle('sel', m === 'space');
+  scheduleSave();
 }
 
 /* ---------- 3D objects ---------- */
@@ -604,6 +755,7 @@ function addObject(kind){
   const n = objects.length, dir = fwd().applyAxisAngle(UP, ((n % 3) - 1) * .12);
   g.position.copy(dir.normalize()).multiplyScalar(850); g.scale.setScalar(.7); g.rotation.set(.3, 0, 0);
   glScene.add(g); objects.push(g); toast(`${name} added. Pinch + hold to spin it`);
+  scheduleSave();
 }
 const ray = new THREE.Raycaster();
 function objAt(x, y){
@@ -671,7 +823,7 @@ function updGame(dt, tips){
     const depth = -tv.copy(b.position).applyMatrix4(camera.matrixWorldInverse).z;
     const r = 70 * fl / depth;
     if (tips.some(p => Math.hypot(p[0] - x, p[1] - y) < r * 1.15)){
-      game.score++; glScene.remove(b); balloons.splice(i, 1);
+      game.score++; glScene.remove(b); balloons.splice(i, 1); uiTick('click');
       for (let k = 0; k < 16; k++){ const a = Math.random() * 7, s = 120 + Math.random() * 260; parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: .6, c: u.col}); }
     }
   }
@@ -711,9 +863,8 @@ function drawFx(dt){
   fx.globalAlpha = 1;
 }
 
-/* ---------- actions (finger tap, point-and-hold, or pinch) ---------- */
+/* ---------- actions + responsive two-tier concentric app ring ---------- */
 const menu = $('#menu');
-/* palm launcher: open palm -> app ring around your hand */
 const APPS = [
   ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
   ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#ff4f9a', 'draw'],
@@ -722,16 +873,39 @@ const APPS = [
   ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['Settings', '⚙', '#555b6e', 'menu']
 ];
 const ringEl = $('#ring');
-ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
-  const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 152;
-  return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R).toFixed(1)}px;background:${c};animation-delay:${i * 18}ms">${ic}<span>${n}</span></button>`;
-}).join('') + `<button class="app rclose" data-act="ringClose" style="left:0;top:0;background:rgba(0,0,0,.55)">✕<span>Close</span></button>`;
-let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
-function showRing(x, y){ ringOn = true; ringKeep = 3.5; ringEl.hidden = false; ringX = x; ringY = y; ringAt(x, y, 1); ringEl.innerHTML = ringEl.innerHTML; }
-function hideRing(){ ringOn = false; ringEl.hidden = true; }
+let ringRadius = 150, ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
+function buildRing(){
+  const minD = Math.min(W, H);
+  const sz = Math.round(THREE.MathUtils.clamp(minD * 0.125, 44, 56));
+  const cSz = Math.round(sz * 0.88);
+  const fs = Math.round(sz * 0.44);
+  const innerN = 6, outerN = APPS.length - innerN;
+  const r1 = Math.round(THREE.MathUtils.clamp(minD * 0.195, 62, 96));
+  const r2 = Math.round(THREE.MathUtils.clamp(minD * 0.365, 118, 172));
+  ringRadius = r2 + Math.ceil(sz / 2) + 10;
+  ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
+    const isInner = i < innerN;
+    const idx = isInner ? i : i - innerN, tot = isInner ? innerN : outerN, R = isInner ? r1 : r2;
+    const ang = -Math.PI / 2 + idx * Math.PI * 2 / tot + (isInner ? 0 : Math.PI / tot);
+    const x = (Math.cos(ang) * R).toFixed(1), y = (Math.sin(ang) * R).toFixed(1);
+    return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;margin:${-sz / 2}px 0 0 ${-sz / 2}px;font-size:${fs}px;background:${c};animation-delay:${i * 14}ms">${ic}<span>${n}</span></button>`;
+  }).join('') + `<button class="app rclose" data-act="ringClose" style="left:0;top:0;width:${cSz}px;height:${cSz}px;margin:${-cSz / 2}px 0 0 ${-cSz / 2}px;font-size:${Math.round(cSz * 0.42)}px;background:rgba(6,8,14,.85)">✕<span>Close</span></button>`;
+}
+buildRing();
+function showRing(x, y){
+  ringOn = true; ringKeep = 3.5; ringEl.hidden = false;
+  ringX = x; ringY = y; ringAt(x, y, 1);
+  ringEl.classList.remove('pop');
+  requestAnimationFrame(() => { if (ringOn) ringEl.classList.add('pop'); });
+}
+function hideRing(){ ringOn = false; ringEl.hidden = true; ringEl.classList.remove('pop'); }
 function ringAt(x, y, k = .35){
-  const R = 185; x = Math.min(Math.max(x, R), W - R); y = Math.min(Math.max(y, R + 40), H - R - 20);
-  ringX += (x - ringX) * k; ringY += (y - ringY) * k; ringEl.style.transform = `translate(${ringX}px,${ringY}px)`;
+  const padX = Math.min(ringRadius, W / 2 - 4);
+  const padY = Math.min(ringRadius, H / 2 - 20);
+  x = Math.min(Math.max(x, padX), W - padX);
+  y = Math.min(Math.max(y, padY + 24), H - padY - 12);
+  ringX += (x - ringX) * k; ringY += (y - ringY) * k;
+  ringEl.style.transform = `translate(${ringX}px,${ringY}px)`;
 }
 function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
 let toastT;
@@ -761,29 +935,64 @@ const acts = {
     syncLightUI();
     toast('Light mode: ' + (lightMode === 'auto' ? 'Auto' : lightMode === 'night' ? 'Night' : 'Day'));
   },
-  play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
+  gyro: e => {
+    gyroOn = !gyroOn;
+    e.textContent = 'Gyro: ' + (gyroOn ? 'On' : 'Off');
+    e.classList.toggle('sel', gyroOn);
+    if (!gyroOn){
+      const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+      panYaw = eu.y; panPitch = THREE.MathUtils.clamp(eu.x, -1.25, 1.25);
+      toast('Gyro off — drag empty space to look around');
+    } else {
+      panYaw = 0; panPitch = 0;
+      toast('Gyro on');
+    }
+  },
+  uiSfx: e => {
+    sfxOn = !sfxOn;
+    e.textContent = 'UI SFX: ' + (sfxOn ? 'On' : 'Off');
+    e.classList.toggle('sel', sfxOn);
+    if (sfxOn){ initAudio(); uiTick('click'); }
+  },
+  ytLoadDefault: () => { loadYT(pendingYtId || DEFAULT_YT); toast('Loading YouTube… tap Play or 🔊 for sound'); },
+  play: () => { if (!ytId){ loadYT(pendingYtId || DEFAULT_YT); return; } ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'); },
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
   mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); if (!muted) toast('Silent? Tap the Unmute button on the video itself once with your finger'); },
   closer: () => resizeP(vid, 0.82), farther: () => resizeP(vid, 1.22),
   room: () => setWorld('room'), space: () => setWorld('space'),
   wGo: e => { openWeb(e.dataset.u); },
+  wOsm: () => {
+    const u = userCoords
+      ? `https://www.openstreetmap.org/export/embed.html?bbox=${(userCoords.lon - 0.06).toFixed(4)},${(userCoords.lat - 0.04).toFixed(4)},${(userCoords.lon + 0.06).toFixed(4)},${(userCoords.lat + 0.04).toFixed(4)}&layer=mapnik`
+      : 'https://www.openstreetmap.org/export/embed.html?bbox=-10,20,40,55&layer=mapnik';
+    openWeb(u);
+  },
   wOpenUrl: () => { const v = $('#wurl').value.trim(); if (!v) return toast('Type a website or a search'); openWeb(v); toggleMenu(false); },
   wBack: () => { if (webHist.length > 1){ webHist.pop(); openWeb(webHist[webHist.length - 1], false); } else toast('Nothing to go back to'); },
   wReload: () => { const f = q(web, '.wf'); if (f.src) f.src = f.src; },
-  wClose: () => { web.element.hidden = true; },
-  ytHere: () => front(vid), webHere: () => { if (!webHist.length) openWeb('https://en.m.wikipedia.org/wiki/Main_Page'); front(web); },
+  wClose: () => { web.element.hidden = true; q(web, '.wf').src = 'about:blank'; scheduleSave(); },
+  ytHere: () => front(vid),
+  webHere: () => {
+    const u = webHist.length ? webHist[webHist.length - 1] : 'https://en.m.wikipedia.org/wiki/Main_Page';
+    openWeb(u, !webHist.length); front(web);
+  },
   spotify: () => { spInit(); front(sp); toast('First time: press 👆 Touch, then tap Spotify\'s play button with your finger'); },
   spToggle: () => spCtl ? spCtl.togglePlay() : toast('Spotify is still loading'),
   spBack: () => spCtl && spCtl.seek(Math.max(0, spPos - 15)), spFwd: () => spCtl && spCtl.seek(spPos + 15),
   spList: e => { const u = 'spotify:playlist:' + e.dataset.id; spCtl ? spCtl.loadUri(u) : (spQueued = u); },
-  spClose: () => { sp.element.hidden = true; if (spCtl && !spPaused) spCtl.pause(); },
-  maps: () => { openWeb('https://maps.google.com/maps?q=Coimbatore&output=embed'); front(web); },
+  spClose: () => { sp.element.hidden = true; if (spCtl && !spPaused) spCtl.pause(); scheduleSave(); },
+  maps: () => {
+    const u = userCoords
+      ? `https://maps.google.com/maps?q=${userCoords.lat},${userCoords.lon}&z=14&output=embed`
+      : 'https://maps.google.com/maps?q=world&output=embed';
+    openWeb(u); front(web);
+  },
   kb: () => front(kb, -.12), wxHere: () => { front(wx); $('#bWx').textContent = 'Hide weather'; },
   worldT: () => setWorld(world === 'room' ? 'space' : 'room'),
   ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves SK Vision)'); },
   key: e => { kText += e.dataset.k; kShow(); }, bksp: () => { kText = kText.slice(0, -1); kShow(); },
-  kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; },
+  kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; scheduleSave(); },
   kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
   kYT: () => { const id = parseId(kText); if (!id) return toast('Type or paste a YouTube link first'); loadYT(id); front(vid); toast('Tap the video once for sound'); },
   ringClose: () => hideRing(),
@@ -792,35 +1001,47 @@ const acts = {
   castGo: () => { castConnect($('#castCode').value.trim()); },
   psUnmute: () => { if (!psSound()) toast('Connect to your Mac first'); },
   gameMode: e => { handsPaused = !handsPaused; if (handsPaused) res = null; e.textContent = handsPaused ? '⚡ Game mode: ON' : '⚡ Game mode'; toast(handsPaused ? 'Hand tracking paused for less lag. Use finger taps' : 'Hand tracking back on'); },
-  psClose: () => { ps.element.hidden = true; },
+  psClose: () => { ps.element.hidden = true; scheduleSave(); },
   snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; },
-  sound: () => { if (!ps.element.hidden && psSound()) return toast('PS5 sound on'); ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid); toast('Tap the speaker / unmute icon on the video, then Done'); },
+  sound: () => {
+    if (!ps.element.hidden && psSound()) return toast('PS5 sound on');
+    if (!ytId) loadYT(pendingYtId || DEFAULT_YT);
+    ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid);
+    toast('Tap the speaker / unmute icon on the video, then Done');
+  },
   flat: e => { const o = NAMED[e.dataset.p]; if (o) flatOn(o); },
   flatOff: () => flatOff(),
-  beep: () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+  beep: () => { try { const a = initAudio() || new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
       o.frequency.value = 660; g.gain.value = .25; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .4);
       toast('Heard a beep? Then the phone is fine. If not: volume up, Silent mode off'); } catch { toast('Tap Sound test with your finger'); } },
-  resetLayout: () => { try { localStorage.removeItem(LKEY); } catch {} layout(); toast('Layout reset'); },
-  stHere: () => { if (!q(stocks, '.stf').src) stockOverview(); front(stocks); },
-  stSym: e => stockChart(e.dataset.s, e.dataset.n), stOverview: () => stockOverview(), stClose: () => { stocks.element.hidden = true; },
+  resetLayout: () => { try { localStorage.removeItem(LKEY); } catch {} layout(); toast('Layout reset'); scheduleSave(); },
+  stHere: () => {
+    if (lastStockSrc) q(stocks, '.stf').src = lastStockSrc;
+    else stockOverview();
+    front(stocks);
+  },
+  stSym: e => stockChart(e.dataset.s, e.dataset.n), stOverview: () => stockOverview(),
+  stClose: () => { stocks.element.hidden = true; q(stocks, '.stf').src = 'about:blank'; scheduleSave(); },
   kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
-  recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
+  recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); scheduleSave(); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
-  wx: e => { wx.element.hidden = !wx.element.hidden; e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; },
+  wx: e => { wx.element.hidden = !wx.element.hidden; if (!wx.element.hidden) measurePanel(wx); e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; scheduleSave(); },
   load: () => { const id = parseId($('#url').value); if (!id) return toast('That does not look like a YouTube link'); loadYT(id); toggleMenu(false); toast('Loaded. Pinch Play, then tap Unmute on the video once for sound'); },
   draw: () => { setMode('draw'); toast('Pinch and move to draw. Hand closer = nearer'); },
   game: () => startGame(),
   obj: () => { addObject(); toggleMenu(false); },
-  clearObj: () => { objects.forEach(o => glScene.remove(o)); objects.length = 0; },
+  clearObj: () => { objects.forEach(o => glScene.remove(o)); objects.length = 0; scheduleSave(); },
   col: e => { penColor = e.dataset.c; document.querySelectorAll('.sw').forEach(b => b.classList.toggle('sel', b === e)); },
   pBig: e => resizeP(e.closest('.panel')._obj, 0.85), pSmall: e => resizeP(e.closest('.panel')._obj, 1.18),
-  keepDraw: e => { keepDraw = !keepDraw; try { localStorage.setItem('skv-keepdraw', keepDraw ? '1' : ''); } catch {} e.textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off'); },
+  keepDraw: e => { keepDraw = !keepDraw; try { localStorage.setItem('skv-keepdraw', keepDraw ? '1' : ''); } catch {} e.textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off'); scheduleSave(); },
   penMode: e => { penLine = !penLine; e.textContent = penLine ? '／ Line' : '✎ Free'; toast(penLine ? 'Line: pinch at start, move, let go at end' : 'Free drawing'); },
-  undo: () => strokes.pop(), clearDraw: () => { strokes.length = 0; toast('Drawings cleared'); },
+  undo: () => { strokes.pop(); if (keepDraw) scheduleSave(); },
+  clearDraw: () => { strokes.length = 0; toast('Drawings cleared'); if (keepDraw) scheduleSave(); },
   exitMode: () => setMode('ui')
 };
 function run(b){
+  initAudio(); uiTick('click');
   b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180);
   const inRing = !!b.closest('#ring');
   const f = acts[b.dataset.act]; f && f(b);
@@ -828,7 +1049,7 @@ function run(b){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) run(b); });
 
-/* ---------- grabbing screens and objects ---------- */
+/* ---------- grabbing screens and objects (zero per-frame reflows) ---------- */
 function inQuad(x, y, qd){
   let s = 0;
   for (let i = 0; i < 4; i++){
@@ -840,8 +1061,8 @@ function inQuad(x, y, qd){
 function panelAt(x, y){
   let best = null;
   for (const o of panels){
-    const el = o.element; if (el.hidden) continue;
-    const w = el.offsetWidth / 2 + 30, h = el.offsetHeight / 2 + 30; if (!w || !h) continue;
+    if (o.element.hidden) continue;
+    const w = (o.userData.w || 0) / 2 + 30, h = (o.userData.h || 0) / 2 + 30; if (!w || !h) continue;
     const qd = [[-w, h], [w, h], [w, -h], [-w, -h]].map(([a, b]) => scrOf(o.localToWorld(new THREE.Vector3(a, b, 0))));
     if (qd.some(p => p[2] > 1 || !isFinite(p[0]))) continue;
     if (inQuad(x, y, qd)){ const c = scrOf(o.position), d = Math.hypot(c[0] - x, c[1] - y); if (!best || d < best.d) best = {o, d}; }
@@ -857,6 +1078,7 @@ function endDrag(){
   if (!drag) return;
   if (drag.kind === 'panel') drag.o.element.classList.remove('held'); else setTimeout(((o) => () => o.userData.spin = true)(drag.o), 2500);
   drag = null;
+  scheduleSave();
 }
 function dragTo(x, y){
   if (drag.kind === 'panel') place(drag.o, rayDir(x + drag.ox, y + drag.oy), drag.o.userData.dist);
@@ -868,18 +1090,49 @@ function twoHandScale(span){
   if (drag.kind === 'panel') drag.o.userData.dist = THREE.MathUtils.clamp(drag.d0 / k, 420, 3000);
   else drag.o.scale.setScalar(THREE.MathUtils.clamp(drag.d0 * k, .3, 4));
 }
-/* finger fallback on screens and objects */
-let touchDrag = false;
-document.addEventListener('dblclick', e => { if (e.target.closest('[data-act],input,iframe')) return; const p = e.target.closest('.panel'); if (p) focusToggle(p._obj); });
+
+/* touch fallback: panel drag, 3D object spin, mobile double-tap focus, and empty-space look-around */
+let touchDrag = false, bgPan = null;
+let downTap = null, lastTap = {o: null, t: 0, x: 0, y: 0};
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest('[data-act],input,iframe,#menu,.tbar')) return;
+  if (e.target.closest('[data-act],input,iframe,#menu,.tbar,#ring,#shot,#start')) return;
   const p = e.target.closest('.panel');
-  if (p) startDrag('panel', p._obj, e.clientX, e.clientY);
-  else { const o = objAt(e.clientX, e.clientY); if (!o) return; startDrag('obj', o, e.clientX, e.clientY); }
-  touchDrag = true; e.preventDefault();
+  if (p){
+    downTap = {o: p._obj, x: e.clientX, y: e.clientY, moved: false};
+    startDrag('panel', p._obj, e.clientX, e.clientY);
+    touchDrag = true; e.preventDefault(); return;
+  }
+  const o = objAt(e.clientX, e.clientY);
+  if (o){ startDrag('obj', o, e.clientX, e.clientY); touchDrag = true; e.preventDefault(); return; }
+  if (mode !== 'game' && !flatO){
+    bgPan = {x: e.clientX, y: e.clientY, yaw0: panYaw, pitch0: panPitch};
+    e.preventDefault();
+  }
 });
-document.addEventListener('pointermove', e => { if (drag && touchDrag) dragTo(e.clientX, e.clientY); });
-document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
+document.addEventListener('pointermove', e => {
+  if (downTap && Math.hypot(e.clientX - downTap.x, e.clientY - downTap.y) > 10) downTap.moved = true;
+  if (drag && touchDrag){ dragTo(e.clientX, e.clientY); return; }
+  if (bgPan){
+    panYaw = bgPan.yaw0 + (e.clientX - bgPan.x) * 0.0045;
+    panPitch = THREE.MathUtils.clamp(bgPan.pitch0 + (e.clientY - bgPan.y) * 0.0045, -1.25, 1.25);
+  }
+});
+function endPointer(e){
+  if (downTap && !downTap.moved && e){
+    const now = performance.now();
+    if (lastTap.o === downTap.o && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 42){
+      focusToggle(downTap.o);
+      lastTap = {o: null, t: 0, x: 0, y: 0};
+    } else {
+      lastTap = {o: downTap.o, t: now, x: e.clientX, y: e.clientY};
+    }
+  }
+  downTap = null;
+  if (touchDrag){ endDrag(); touchDrag = false; }
+  bgPan = null;
+}
+document.addEventListener('pointerup', endPointer);
+document.addEventListener('pointercancel', () => endPointer(null));
 
 /* ---------- hand tracking + adaptive low-light pre-processing ---------- */
 let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
@@ -1011,25 +1264,42 @@ let pinching = false, hoverEl = null, pend = null;
 let palmT = 0, palmPos = null, palmLock = false, fistT = 0;
 let dwellEl = null, dwellT = 0, dwellDone = null;
 const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hoverEl && hoverEl.classList.contains('app') ? .4 : .55;
+
+/* throttled elementFromPoint (<= 50ms or > 4px cursor delta) */
+let lastPickT = 0, lastPickX = -999, lastPickY = -999, cachedPick = null;
 function pick(x, y){
   const el = document.elementFromPoint(x, y), b = el ? el.closest('[data-act]') : null;
   if (b && mode !== 'ui' && !b.closest('#hud')) return null;   // drawing/game: screens ignore your hand
   return b;
 }
-function setHover(el){ if (el === hoverEl) return; hoverEl && hoverEl.classList.remove('hover'); hoverEl = el; el && el.classList.add('hover'); }
+function pickThrottled(x, y, now){
+  if (now - lastPickT < 50 && Math.hypot(x - lastPickX, y - lastPickY) <= 4) return cachedPick;
+  lastPickT = now; lastPickX = x; lastPickY = y;
+  cachedPick = pick(x, y);
+  return cachedPick;
+}
+function setHover(el){
+  if (el === hoverEl) return;
+  hoverEl && hoverEl.classList.remove('hover');
+  hoverEl = el;
+  if (el){ el.classList.add('hover'); uiTick('hover'); }
+}
 let lastPinch = {o: null, t: 0}, playTimer = 0;
 function focusToggle(o){
   if (o.userData.prev){
     const p = o.userData.prev; o.userData.dist = p.d; o.position.copy(p.pos); o.lookAt(0, 0, 0); o.userData.prev = null; toast('Sent back');
+    scheduleSave();
   } else {
     o.userData.prev = {pos: o.position.clone(), d: o.userData.dist};
-    o.userData.dist = Math.min(o.userData.dist, 1050); front(o); toast('In front. Draw on it, or double-pinch again to send it back');
+    o.userData.dist = Math.min(o.userData.dist, 1050); front(o); toast('In front. Draw on it, or double-pinch/double-tap to send it back');
   }
+  uiTick('click');
 }
 function pinchStart(size){
   pinching = true;
   const t = hoverEl || pick(cur.x, cur.y);        // sticky: use what you were aiming at before fingers closed
   if (t){ run(t); return; }
+  uiTick('pinch');
   if (mode === 'draw'){
     const p = panelAt(cur.x, cur.y), loc = p && onPanel(p, cur.x, cur.y);
     stroke = loc ? {c: penColor, panel: p, pts: [loc]} : {c: penColor, pts: [penPoint(cur.x, cur.y, size)]};
@@ -1045,9 +1315,10 @@ function pinchStart(size){
 function pinchEnd(){
   pinching = false;
   if (pend && !drag && pend.video && performance.now() - pend.t < 350) playTimer = setTimeout(() => acts.play(), 380);
+  if (stroke && keepDraw) scheduleSave();
   pend = null; stroke = null; endDrag();
 }
-/* left/right hands (labels checked on iPhone back camera).
+/* left/right hands (labels checked on phone camera).
    handCfg.pointer = which hand drives the cursor; more roles can be assigned later. */
 let swapLR = false; const handCfg = {pointer: 'R'}; let sides = '';
 function drawHand(P, size){
@@ -1064,7 +1335,7 @@ function drawHand(P, size){
     hx.fillStyle = '#001018'; hx.font = '700 15px -apple-system,system-ui,sans-serif'; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.fillText(P.side, x, y + 1);
   }
 }
-function handle(dt){
+function handle(dt, now){
   hx.clearRect(0, 0, W, H);
   const hd = (res && (res.handednesses || res.handedness)) || [];
   const hands = ((res && res.landmarks) || []).map((lm, i) => {
@@ -1082,7 +1353,7 @@ function handle(dt){
       return [];
     }
     if (pinching) pinchEnd();
-    cur.on = false; euro.init = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
+    cur.on = false; euro.init = false; cachedPick = null; lastPickT = 0; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     for (const o of panels) o.element.classList.remove('aim');
     return [];
@@ -1116,7 +1387,7 @@ function handle(dt){
     else drag.span0 = 0;
     dragTo(cur.x, cur.y);
   }
-  if (!pinching) setHover(pick(cur.x, cur.y));
+  if (!pinching) setHover(pickThrottled(cur.x, cur.y, now));
   const over = !pinching && mode === 'ui' && !hoverEl && panelAt(cur.x, cur.y);
   for (const o of panels) o.element.classList.toggle('aim', o === over || (drag && drag.o === o));
 
@@ -1162,18 +1433,23 @@ function handle(dt){
   return hands.map(h => h[8]);   // fingertips, for the pop game
 }
 
-/* ---------- remember layout (saved on this phone) ---------- */
+/* ---------- remember layout (event-driven debounced save) ---------- */
 const LKEY = 'skv-layout-v1';
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
 const NAMED = {vid, info, clock, wx, web, kb, stocks, sp, ps};
 for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Smaller">−</button><button data-act="pBig" aria-label="Bigger">+</button></div>');
-let homeYaw = 0;
+let homeYaw = 0, saveTimer = 0;
 const yawOf = v => Math.atan2(-v.x, -v.z);
 const rel = v => v.clone().applyAxisAngle(UP, -homeYaw).toArray().map(n => Math.round(n));
 const abs = a => new THREE.Vector3().fromArray(a).applyAxisAngle(UP, homeYaw);
+function scheduleSave(delay = 600){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveLayout, delay);
+}
 function saveLayout(){
+  clearTimeout(saveTimer);
   try {
-    const L = {world, yt: ytId, web: webHist[webHist.length - 1] || '', st: q(stocks, '.stf').getAttribute('src') || '', panels: {}, objs: [], strokes: []};
+    const L = {world, yt: ytId || (pendingYtId !== DEFAULT_YT ? pendingYtId : ''), web: webHist[webHist.length - 1] || '', st: lastStockSrc || '', panels: {}, objs: [], strokes: []};
     for (const [k, o] of Object.entries(NAMED)) L.panels[k] = {p: rel(o.position), d: Math.round(o.userData.dist), h: !!o.element.hidden};
     L.objs = objects.map(o => ({k: o.userData.kind, p: rel(o.position), s: +o.scale.x.toFixed(2), r: [+o.rotation.x.toFixed(2), +o.rotation.y.toFixed(2)]}));
     const keyOf = o => Object.keys(NAMED).find(k => NAMED[k] === o);
@@ -1184,21 +1460,28 @@ function saveLayout(){
 function restoreLayout(){
   homeYaw = yawOf(flatFwd());
   let L = null; try { L = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch {}
-  if (!L){ layout(); toast('Pinch Play to start, then tap 🔊 (bottom left) for sound'); return false; }
+  if (!L){ layout(); toast('Tap or pinch the YouTube card to load video, or drag space to look around'); return false; }
   for (const [k, v] of Object.entries(L.panels || {})){
     const o = NAMED[k]; if (!o || !v.p) continue;
-    o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
+    o.userData.dist = safeDistFor(o, v.d || o.userData.dist); o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
   }
   $('#bWx').textContent = wx.element.hidden ? 'Show weather' : 'Hide weather';
-  if (L.web){ webHist.push(L.web); q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; }
-  if (L.st && !/NSE|BSE/.test(L.st)) q(stocks, '.stf').src = L.st;
+  if (L.web){
+    webHist.push(L.web); q(web, '.wOpen').href = L.web;
+    if (!web.element.hidden) q(web, '.wf').src = L.web;
+  }
+  if (L.st && !/NSE|BSE/.test(L.st)){
+    lastStockSrc = L.st;
+    if (!stocks.element.hidden) q(stocks, '.stf').src = L.st;
+  }
   if (!sp.element.hidden) spInit();
-  if (L.yt && L.yt !== ytId) loadYT(L.yt);
+  if (L.yt) pendingYtId = L.yt;
   for (const d of L.objs || []){ const g = addObject(d.k); g.position.copy(abs(d.p)); g.scale.setScalar(d.s || .7); g.rotation.set(d.r[0], d.r[1], 0); }
   $('#bKeep').textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
   if (keepDraw) for (const s of L.strokes || []){ if (s.on){ if (NAMED[s.on]) strokes.push({c: s.c, panel: NAMED[s.on], pts: s.pts.map(a => new THREE.Vector3().fromArray(a))}); } else strokes.push({c: s.c, pts: s.pts.map(abs)}); }
   setWorld(L.world === 'space' ? 'space' : 'room');
-  toast('Welcome back. Layout restored. Pinch Play, then tap 🔊 for sound');
+  measureAllPanels();
+  toast('Welcome back. Layout restored.');
   return true;
 }
 
@@ -1207,12 +1490,13 @@ let flatO = null, flatSaved = null;
 function flatOn(o){
   if (flatO) flatOff();
   flatO = o; o.element.hidden = false; hideRing(); toggleMenu(false);
+  measurePanel(o);
   const camEl = css.domElement.firstChild.firstChild, el = o.element;
   flatSaved = {camT: camEl.style.transform, camS: camEl.style.transformStyle, elT: el.style.transform};
   camEl.style.transform = 'none'; camEl.style.transformStyle = 'flat';
   for (const p of panels) if (p !== o) p.element.style.visibility = 'hidden';
   $('#gl').style.visibility = 'hidden';
-  const w = el.offsetWidth, h = el.offsetHeight, k = Math.min(W * .96 / w, (H - 220) / h);
+  const w = o.userData.w || el.offsetWidth, h = o.userData.h || el.offsetHeight, k = Math.min(W * .96 / w, (H - 220) / h);
   el.style.transform = `translate(${W / 2 - w / 2}px, ${H / 2 - h / 2 + 20}px) scale(${k})`;
   $('#flatBar').hidden = false;
 }
@@ -1239,11 +1523,11 @@ function snapshot(){
   else { x.drawImage(env, 0, 0, W, H); }
   for (const [k, o] of Object.entries(NAMED)){
     const el = o.element; if (el.hidden) continue;
-    const w = el.offsetWidth / 2, h = el.offsetHeight / 2;
+    const w = (o.userData.w || el.offsetWidth) / 2, h = (o.userData.h || el.offsetHeight) / 2;
     const qd = [[-w, h], [w, h], [w, -h], [-w, -h]].map(([a, b]) => scrOf(o.localToWorld(new THREE.Vector3(a, b, 0))));
     if (qd.some(p => p[2] > 1 || !isFinite(p[0]))) continue;
     x.beginPath(); qd.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
-    x.fillStyle = 'rgba(18,20,28,.82)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = 'rgba(6,8,14,.85)'; x.fill(); x.strokeStyle = 'rgba(94,224,255,.35)'; x.lineWidth = 1.5; x.stroke();
     const cx = qd.reduce((a, p) => a + p[0], 0) / 4, cy = qd.reduce((a, p) => a + p[1], 0) / 4, pw = Math.hypot(qd[1][0] - qd[0][0], qd[1][1] - qd[0][1]);
     const label = k === 'clock' ? q(clock, '.t').textContent : k === 'wx' ? `${q(wx, '.wxI').textContent} ${q(wx, '.wxT').textContent}` : PNAME[k];
     x.fillStyle = '#fff'; x.font = `700 ${Math.max(12, Math.min(40, pw / 9))}px -apple-system,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -1251,7 +1535,7 @@ function snapshot(){
   }
   gl.render(glScene, camera); x.drawImage($('#gl'), 0, 0, W, H);
   x.drawImage(fxc, 0, 0, W, H); x.drawImage(hc, 0, 0, W, H);
-  x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(W - 128, H - 40, 116, 28);
+  x.fillStyle = 'rgba(5,7,12,.72)'; x.fillRect(W - 128, H - 40, 116, 28);
   x.fillStyle = '#5ee0ff'; x.font = '700 15px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('SK Vision', W - 70, H - 25);
   const url = c.toDataURL('image/jpeg', .9);
   $('#shotImg').src = url; $('#shot').hidden = false; hideRing(); toggleMenu(false);
@@ -1267,7 +1551,7 @@ let prev = performance.now();
 function loop(now){
   const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   updCam(); track(now);
-  const tips = handle(dt);
+  const tips = handle(dt, now);
   if (touchTip) tips.push(touchTip);
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
@@ -1276,7 +1560,8 @@ function loop(now){
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
     $('#dot').classList.toggle('ok', tips.length > 0);
-    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` + (isNight ? ' · 🌙' : ' · ☀️') : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off');
+    const motionLbl = (gyroOn && motionOK && ori) ? 'Gyro on' : 'Touch look';
+    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` + (isNight ? ' · 🌙' : ' · ☀️') : 'Hands off') + ` · ${motionLbl}`;
   }
   requestAnimationFrame(loop);
 }
@@ -1286,8 +1571,12 @@ addEventListener('pointerdown', e => { if (mode === 'game') touchTip = [e.client
 addEventListener('pointermove', e => { if (touchTip) touchTip = [e.clientX, e.clientY]; });
 addEventListener('pointerup', () => { touchTip = null; });
 
+/* initial responsive sizing */
+resize();
+
 /* ---------- start ---------- */
 $('#go').addEventListener('click', async () => {
+  initAudio(); uiTick('click');
   const stEl = $('#st'), st = t => stEl.textContent = t;
   $('#go').disabled = true;
   try {
@@ -1295,20 +1584,28 @@ $('#go').addEventListener('click', async () => {
       motionOK = (await DeviceOrientationEvent.requestPermission()) === 'granted';
     else motionOK = 'DeviceOrientationEvent' in window;
   } catch { motionOK = false; }
+  if (!motionOK){
+    gyroOn = false;
+    $('#bGyro').textContent = 'Gyro: Off';
+    $('#bGyro').classList.remove('sel');
+  }
   try {
     st('Opening camera…');
     await startCamera('environment');
   } catch {
-    st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
+    st('Camera blocked. Open this link in your mobile browser and allow camera access.'); $('#go').disabled = false; return;
   }
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
   $('#start').remove();
-  loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
-  layout(); requestAnimationFrame(loop);
-  addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
-  setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
-  if (!motionOK) toast('Motion is off, so things will not stay put');
+  loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+  applyResponsiveMetrics();
+  layout();
+  requestAnimationFrame(loop);
+  addEventListener('pagehide', saveLayout);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
+  setTimeout(() => { restoreLayout(); }, 450);
+  if (!motionOK) toast('Motion off — drag empty space to look around');
 });
 }
 </script>
