@@ -8,10 +8,10 @@
 <style>
 /* VOICE: futuristic dark-glass spatial OS
    IDEA: a mixed-reality headset home screen living in your room
-   PICTURE: floating pure-black glass screens + real 3D objects over live camera, ghost hands
-   COLOUR and TYPE: pure-black translucent glass, crisp white ink, neon cyan #5ee0ff accent
+   PICTURE: floating dark-glass screens + real 3D objects over live camera, ghost hands
+   COLOUR and TYPE: crisp translucent dark glass (no heavy blur), white ink, cyan #5ee0ff + YT #ff0000
    LAYOUT: full-bleed camera, responsive 3D panels, compact HUD + two-tier radial app ring */
-:root{--acc:#5ee0ff;--glass:rgba(6,8,14,.82);--glass2:rgba(5,7,12,.9);--border:rgba(255,255,255,.14);--ink:#f7faff;--muted:#b8c4dc}
+:root{--acc:#5ee0ff;--glass:rgba(12,14,18,.92);--glass2:rgba(10,12,16,.94);--border:rgba(255,255,255,.14);--ink:#f7faff;--muted:#b8c4dc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
@@ -20,69 +20,81 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #env{display:none}
 #gl,#fx,#hands{pointer-events:none}
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
-#fillLight{position:fixed;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 44px 18px rgba(238,250,255,.85),inset 0 0 115px 38px rgba(94,224,255,.42);border:6px solid rgba(245,252,255,.9);transition:opacity .35s}
+#fillLight{position:fixed;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 54px 24px rgba(255,255,255,.92),inset 0 0 130px 44px rgba(220,245,255,.52);border:8px solid rgba(255,255,255,.96);transition:opacity .3s}
 #fillLight[hidden]{display:none}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid var(--border);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 26px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.08);outline:2px solid transparent;outline-offset:4px;transition:outline-color .15s,border-color .15s,box-shadow .15s}
-.panel.aim{outline-color:rgba(94,224,255,.55);border-color:rgba(94,224,255,.48);box-shadow:0 0 28px rgba(94,224,255,.22),0 26px 70px rgba(0,0,0,.64),inset 0 1px 0 rgba(94,224,255,.2)}
-.panel.held{outline-color:var(--acc);border-color:var(--acc);box-shadow:0 0 38px rgba(94,224,255,.42),0 26px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(94,224,255,.35)}
+.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid var(--border);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 22px 54px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.08);outline:2px solid transparent;outline-offset:4px;transition:outline-color .15s,border-color .15s,box-shadow .15s}
+.panel.aim{outline-color:rgba(94,224,255,.55);border-color:rgba(94,224,255,.48);box-shadow:0 0 24px rgba(94,224,255,.22),0 22px 54px rgba(0,0,0,.64)}
+.panel.held{outline-color:var(--acc);border-color:var(--acc);box-shadow:0 0 34px rgba(94,224,255,.42),0 22px 54px rgba(0,0,0,.7)}
 .panel[hidden]{display:none}
-.scr{position:relative;border-radius:16px;overflow:hidden;background:#03050a;aspect-ratio:16/9;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.08)}
+.panel.ytp{background:#0f0f0f;border:1px solid rgba(255,255,255,.15);padding:14px 14px 10px}
+.scr{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.08)}
 .scr iframe{width:100%;height:100%;border:0;display:block}
 .scr iframe[hidden],.ytCover[hidden]{display:none}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
-.ytCover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(110% 90% at 50% 15%,rgba(94,224,255,.16) 0%,rgba(6,8,14,.95) 68%);cursor:pointer;transition:background .15s,transform .12s}
-.ytCover.hover{background:radial-gradient(110% 90% at 50% 15%,rgba(94,224,255,.3) 0%,rgba(6,8,14,.92) 70%)}
+.ytCover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(110% 90% at 50% 15%,rgba(255,0,0,.18) 0%,#0f0f0f 70%);cursor:pointer;transition:background .15s,transform .12s}
+.ytCover.hover{background:radial-gradient(110% 90% at 50% 15%,rgba(255,0,0,.3) 0%,#141414 72%)}
 .ytCover.flash{transform:scale(.97)}
-.ytPlayIcon{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:34px;padding-left:5px;background:rgba(94,224,255,.18);border:2px solid var(--acc);color:var(--acc);box-shadow:0 0 26px rgba(94,224,255,.32)}
-.ytCover b{font-size:24px;letter-spacing:-.01em;color:var(--ink)}
-.ytCover span{font-size:16px;color:var(--muted)}
-/* Spatial YouTube App styles (scoped to .ytApp inside vid panel) */
-.ytApp{position:relative;display:grid;gap:10px}
-.ytTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ytBrand{display:inline-flex;align-items:center;gap:7px;font-size:20px;font-weight:700;letter-spacing:-.01em;padding:0 6px 0 4px;white-space:nowrap}
-.ytBrand i{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:7px;background:#ff2d2d;color:#fff;font-style:normal;font-size:13px;padding-left:2px;box-shadow:0 0 14px rgba(255,45,45,.45)}
-.ytInput{flex:1;min-width:170px;min-height:48px;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 16px;outline:none}
-.ytInput:focus{border-color:var(--acc);box-shadow:0 0 0 2px rgba(94,224,255,.2)}
-.ytTop button{min-height:48px;padding:0 16px;font-size:16px}
-.ytTabs{display:flex;gap:8px;flex-wrap:wrap}
-.ytTab{flex:1;min-width:110px;min-height:46px;padding:0 12px;font-size:15px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
-.ytTab.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.15);box-shadow:0 0 14px rgba(94,224,255,.22)}
-.ytBody{height:430px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px 2px;display:grid;align-content:start;gap:12px}
-.ytBody[hidden],.ytPlayerWrap[hidden],.ytDrawer[hidden]{display:none}
-.ytStatus{font-size:15px;color:var(--muted);padding:4px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.ytGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ytCard{display:grid;gap:7px;padding:9px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:left;cursor:pointer;transition:transform .12s,border-color .14s,background .14s}
-.ytCard.hover,.ytCard:hover{border-color:var(--acc);background:rgba(94,224,255,.12)}
-.ytCard.flash{transform:scale(.97);border-color:var(--acc)}
-.ytThumbWrap{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#080c16}
+.ytPlayIcon{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:34px;padding-left:5px;background:rgba(255,0,0,.18);border:2px solid #ff0000;color:#fff;box-shadow:0 0 24px rgba(255,0,0,.35)}
+.ytCover b{font-size:24px;letter-spacing:-.01em;color:#fff}
+.ytCover span{font-size:15px;color:#aaa}
+/* Native-Style Spatial YouTube App (scoped strictly to .ytApp) */
+.ytApp{position:relative;display:grid;gap:10px;color:#f1f1f1;background:#0f0f0f;border-radius:16px}
+.ytTop{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.ytBrand{display:inline-flex;align-items:center;gap:7px;font-size:20px;font-weight:700;letter-spacing:-.02em;padding:0 4px 0 2px;white-space:nowrap;flex-shrink:0}
+.ytBrand i{display:inline-grid;place-items:center;width:32px;height:22px;border-radius:6px;background:#ff0000;color:#fff;font-style:normal;font-size:12px;padding-left:2px}
+.ytInput{flex:1;min-width:120px;min-height:46px;font:16px inherit;color:#fff;background:#1a1a1a;border:1px solid #303030;border-radius:999px;padding:0 16px;outline:none}
+.ytInput:focus{border-color:#ff0000}
+.ytTop button{min-height:46px;padding:0 14px;font-size:15px;background:#272727;border:1px solid rgba(255,255,255,.12);flex-shrink:0}
+.ytTop button.ytRedBtn{background:#ff0000;color:#fff;border-color:#ff0000}
+.ytAuthBtn{display:inline-flex;align-items:center;gap:7px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ytAuthBtn img{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
+.ytChips{display:flex;gap:8px;overflow-x:auto;padding:2px 0;scrollbar-width:none;touch-action:pan-x}
+.ytChips::-webkit-scrollbar{display:none}
+.ytChip{min-height:40px;padding:0 16px;font-size:14px;font-weight:600;border-radius:10px;background:#272727;color:#f1f1f1;border:1px solid transparent;white-space:nowrap;flex-shrink:0}
+.ytChip.sel{background:#f1f1f1;color:#0f0f0f;border-color:#f1f1f1;box-shadow:none}
+.ytBody{height:410px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 2px 6px;display:grid;align-content:start;gap:12px}
+.ytBody[hidden],.ytChips[hidden],.ytPlayerWrap[hidden],.ytDrawer[hidden]{display:none}
+.ytStatus{font-size:14px;color:#aaa;padding:2px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ytGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ytCard{display:grid;gap:8px;padding:10px;border-radius:14px;background:#1c1c1c;border:1px solid #2b2b2b;text-align:left;cursor:pointer;transition:transform .12s,border-color .14s,background .14s}
+.ytCard.hover,.ytCard:hover{border-color:#ff0000;background:#272727}
+.ytCard.flash{transform:scale(.97);border-color:#ff0000}
+.ytThumbWrap{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0a0a0a}
 .ytThumbWrap img{width:100%;height:100%;object-fit:cover;display:block}
-.ytBadge{position:absolute;right:6px;bottom:6px;background:rgba(3,5,10,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}
-.ytCardTitle{font-size:15px;font-weight:600;line-height:1.28;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ytCardMeta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ytCardRow{display:flex;gap:6px;margin-top:2px}
-.ytMini{min-height:38px;padding:0 12px;font-size:13px;border-radius:10px;background:rgba(255,255,255,.08)}
-.ytSecTitle{font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8fa0c0;margin:4px 4px 0;display:flex;align-items:center;justify-content:space-between}
-.ytEmpty{padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16);text-align:center;display:grid;gap:10px;justify-items:center;color:var(--muted);font-size:15px}
+.ytBadge{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.85);border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700;color:#fff}
+.ytCardTitle{font-size:15px;font-weight:600;line-height:1.3;color:#f1f1f1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytCardMeta{font-size:13px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytCardRow{display:flex;gap:8px;margin-top:2px}
+.ytMini{min-height:38px;padding:0 12px;font-size:13px;border-radius:10px;background:#272727;border:1px solid rgba(255,255,255,.1);color:#f1f1f1}
+.ytMini.sel{border-color:#ff0000;color:#fff;background:rgba(255,0,0,.22);box-shadow:none}
+.ytSecTitle{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#aaa;margin:4px 4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ytEmpty{padding:18px;border-radius:14px;background:#181818;border:1px dashed #333;text-align:center;display:grid;gap:10px;justify-items:center;color:#aaa;font-size:15px}
+.ytNav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:8px;border-top:1px solid #262626}
+.ytNavBtn{min-height:48px;padding:0 8px;font-size:14px;font-weight:600;border-radius:12px;background:#1a1a1a;border:1px solid #2b2b2b;color:#ccc;white-space:nowrap}
+.ytNavBtn.sel{background:#272727;border-color:#ff0000;color:#fff;box-shadow:none}
 .ytPlayerWrap{display:grid;gap:10px}
-.ytNowBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 6px}
+.ytNowBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px}
 .ytNowInfo{min-width:0;flex:1}
-.ytNowTitle{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ytNowChan{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ytCtlBar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.ytCtlBar button{min-height:52px;padding:0 16px;font-size:16px}
-.ytDrawer{position:absolute;inset:0;z-index:8;background:rgba(4,6,12,.96);border:1px solid rgba(94,224,255,.32);border-radius:20px;padding:16px;display:grid;align-content:start;gap:12px;overflow-y:auto;touch-action:pan-y;box-shadow:0 20px 56px rgba(0,0,0,.85)}
-.ytDrawer h3{margin:0;font-size:20px;display:flex;align-items:center;justify-content:space-between}
+.ytNowTitle{font-size:17px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytNowChan{font-size:13px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytCtlBar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px;border-radius:14px;background:#181818;border:1px solid #2b2b2b}
+.ytCtlBar button{min-height:46px;padding:0 13px;font-size:15px;border-radius:12px;background:#272727;border:1px solid rgba(255,255,255,.1)}
+.ytCtlBar button.ytBackBtn{background:#ff0000;color:#fff;border-color:#ff0000}
+.ytDrawer{position:absolute;inset:0;z-index:8;background:#0f0f0f;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px;display:grid;align-content:start;gap:12px;overflow-y:auto;touch-action:pan-y;box-shadow:0 20px 56px rgba(0,0,0,.9)}
+.ytDrawer h3{margin:0;font-size:19px;display:flex;align-items:center;justify-content:space-between;color:#fff}
 .ytField{display:grid;gap:6px}
-.ytField label{font-size:14px;color:var(--muted);font-weight:600}
-.ytField input{width:100%;min-height:48px;font:15px inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:0 14px}
-.ytKeyMsg{font-size:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--muted)}
+.ytField label{font-size:13px;color:#aaa;font-weight:600}
+.ytField input{width:100%;min-height:46px;font:15px inherit;color:#fff;background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:0 14px}
+.ytKeyMsg{font-size:14px;padding:10px 12px;border-radius:12px;background:#1a1a1a;border:1px solid #303030;color:#ccc}
 .ytKeyMsg.ok{background:rgba(30,190,110,.16);border-color:#3dff9a;color:#9effcb}
-.ytKeyMsg.err{background:rgba(255,68,88,.16);border-color:#ff5d6c;color:#ffb4bc}
-.ytAcctCard{padding:18px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);display:grid;gap:12px;justify-items:start}
-.grab{height:34px;display:flex;align-items:center;justify-content:center}
-.grab::after{content:"";width:150px;height:8px;border-radius:9px;background:rgba(255,255,255,.32);transition:background .15s,box-shadow .15s}
+.ytKeyMsg.err{background:rgba(255,48,68,.16);border-color:#ff5d6c;color:#ffb4bc}
+.ytSubCard{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:#1c1c1c;border:1px solid #2b2b2b;cursor:pointer;text-align:left}
+.ytSubCard.hover,.ytSubCard:hover{border-color:#ff0000;background:#272727}
+.ytSubCard img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#0a0a0a}
+.grab{height:30px;display:flex;align-items:center;justify-content:center}
+.grab::after{content:"";width:150px;height:7px;border-radius:9px;background:rgba(255,255,255,.32);transition:background .15s,box-shadow .15s}
 .held .grab::after{background:var(--acc);box-shadow:0 0 12px rgba(94,224,255,.7)}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s,border-color .12s,box-shadow .12s}
@@ -111,13 +123,14 @@ button.flash{transform:scale(.93);background:var(--acc);color:#001018;border-col
 #chip{display:inline-flex;gap:10px;align-items:center;background:var(--glass2);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;color:#eaf1ff;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #chip i{width:9px;height:9px;border-radius:50%;background:#ff5d6c;display:inline-block}
 #chip i.ok{background:#3dff9a;box-shadow:0 0 8px rgba(61,255,154,.75)}
-#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass2);border-color:rgba(94,224,255,.28);min-height:60px;padding:0 26px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass2);border-color:rgba(94,224,255,.28);min-height:60px;padding:0 24px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#fsBtn{right:126px}
 #menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass2);border:1px solid rgba(94,224,255,.22);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08)}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden],.hudb[hidden]{display:none}
-.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass2);border:1px solid var(--border);min-height:60px;width:62px;padding:0;font-size:24px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
-#torchBtn{left:162px}
-#fillBtn{left:162px}
-#torchBtn:not([hidden]) ~ #fillBtn{left:236px}
+.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass2);border:1px solid var(--border);min-height:60px;width:60px;padding:0;font-size:24px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+#torchBtn{left:156px}
+#fillBtn{left:156px}
+#torchBtn:not([hidden]) ~ #fillBtn{left:226px}
 #shot{pointer-events:auto;position:absolute;inset:0;background:rgba(3,5,10,.92);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
 #shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(94,224,255,.35);-webkit-touch-callout:default}
 #shot p{margin:0;color:var(--muted)}
@@ -129,7 +142,7 @@ button.flash{transform:scale(.93);background:var(--acc);color:#001018;border-col
 #ring.pop .app{animation:pop .32s cubic-bezier(.2,1.4,.4,1) both}
 .app span{display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
 .app.hover{transform:scale(1.18);border-color:var(--acc);box-shadow:0 0 18px rgba(94,224,255,.65);z-index:2}
-.app.hover span{display:block;font-size:14px;background:rgba(5,7,12,.88);border:1px solid rgba(94,224,255,.35);padding:3px 8px;border-radius:8px}
+.app.hover span{display:block;font-size:14px;background:rgba(5,7,12,.92);border:1px solid rgba(94,224,255,.35);padding:3px 8px;border-radius:8px}
 @keyframes pop{from{transform:scale(0);opacity:0}}
 .kout{min-height:60px;background:rgba(0,0,0,.58);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 18px;font-size:26px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
 .kcar{display:inline-block;width:2px;height:30px;background:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
@@ -147,9 +160,11 @@ button.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.
 .sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
 .sw.sel{border-color:#fff}
 #score{font:700 22px/54px inherit;padding:0 10px;font-variant-numeric:tabular-nums}
-#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(5,7,12,.9);border:1px solid rgba(94,224,255,.28);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+#toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:rgba(10,12,16,.94);border:1px solid rgba(94,224,255,.32);padding:10px 16px;border-radius:16px;font-size:15px;opacity:0;transition:opacity .25s;width:max-content;max-width:90vw;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.65);display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+#toast.hasAct{pointer-events:auto}
+#toast .tAct{min-height:38px;padding:0 14px;font-size:14px;background:var(--acc);color:#001018;border-color:var(--acc)}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#0c263a 0%,#03050a 62%)}
-#start .card{max-width:440px;text-align:left;background:rgba(6,8,14,.76);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:24px;box-shadow:0 28px 80px rgba(0,0,0,.7)}
+#start .card{max-width:440px;text-align:left;background:rgba(12,14,18,.92);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:24px;box-shadow:0 28px 80px rgba(0,0,0,.7)}
 #start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
 #start h1 span{color:var(--acc)}
 #start p{color:#c9d3e8;margin:0 0 14px;font-size:17px}
@@ -203,7 +218,10 @@ button.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.
     <h3>Screens &amp; Controls</h3>
     <div class="row">
       <button data-act="recenter">Bring all here</button>
+      <button data-act="recenterGyro">Recenter Gyro</button>
+      <button data-act="horizon" id="bHorizon" class="sel">Level Horizon: On</button>
       <button data-act="gyro" id="bGyro" class="sel">Gyro: On</button>
+      <button data-act="fullscreen" id="bFs">⛶ Fullscreen</button>
       <button data-act="uiSfx" id="bSfx" class="sel">UI SFX: On</button>
       <button data-act="wx" id="bWx">Hide weather</button>
       <button data-act="clearObj">Remove 3D objects</button>
@@ -219,8 +237,9 @@ button.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
   <button id="menuBtn" data-act="menu">Menu</button>
+  <button id="fsBtn" class="hudb" data-act="fullscreen" aria-label="Toggle fullscreen">⛶</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
-  <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
+  <button id="sndBtn" class="hudb" data-act="sound" style="left:84px">🔊</button>
   <button id="torchBtn" class="hudb" data-act="torch" hidden aria-label="Toggle torch">🔦</button>
   <button id="fillBtn" class="hudb" data-act="fillLight" hidden aria-label="Toggle fill light">💡</button>
   <div id="shot" hidden><img id="shotImg" alt="SK Vision snapshot"><p>Long-press the picture to save it to Photos</p>
@@ -230,11 +249,11 @@ button.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.
 <div id="start">
   <div class="card">
     <h1>SK <span>Vision</span></h1>
-    <p>Your phone as a mixed-reality spatial workstation. Camera passthrough, adaptive hand tracking, floating screens, 3D objects and games, all in the browser.</p>
+    <p>Your phone as a mixed-reality spatial workstation. Camera passthrough, low-light LUT hand tracking, quaternion gyroscope lock, floating screens, 3D objects and games.</p>
     <ul>
       <li>Allow camera, motion and location (for local weather &amp; maps)</li>
-      <li>Use rear or front camera — drag empty space to look around if motion is off</li>
-      <li>Adaptive Day/Night tracking + Torch &amp; Fill Light work in any room</li>
+      <li>Tap ⛶ for landscape fullscreen; drag empty space to look around if motion is off</li>
+      <li>Adaptive LUT Day/Night tracking + Torch &amp; Screen Glow work in dim rooms</li>
     </ul>
     <button id="go">Start</button>
     <div id="st"></div>
@@ -250,7 +269,7 @@ const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
 let W = innerWidth, H = innerHeight;
 const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || Math.min(innerWidth, innerHeight) < 900;
-const DPR = Math.min(devicePixelRatio || 1, 2);
+const DPR = Math.min(devicePixelRatio || 1, isMobile ? 1.5 : 2);
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- subtle Web Audio UI feedback ---------- */
@@ -283,8 +302,8 @@ addEventListener('pointerdown', initAudio, {passive: true});
 const camera = new THREE.PerspectiveCamera(H > W ? 76 : 62, W / H, 1, 20000);
 const scene = new THREE.Scene(), glScene = new THREE.Scene();
 const css = new CSS3DRenderer(); $('#world').appendChild(css.domElement);
-const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: !isMobile});
-gl.setPixelRatio(Math.min(DPR, isMobile ? 1.5 : 2)); gl.setClearColor(0x000000, 0);
+const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: !isMobile, powerPreference: 'high-performance'});
+gl.setPixelRatio(Math.min(DPR, isMobile ? 1.25 : 2)); gl.setClearColor(0x000000, 0);
 glScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(800, 1600, 900); glScene.add(sun);
 
@@ -325,27 +344,113 @@ function applyResponsiveMetrics(){
 function resize(){
   W = innerWidth; H = innerHeight;
   css.setSize(W, H); gl.setSize(W, H, false);
-  for (const c of [hc, env, fxc]){ c.width = W * DPR; c.height = H * DPR; }
+  for (const c of [hc, env, fxc]){ c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
   for (const x of [hx, ex, fx]) x.setTransform(DPR, 0, 0, DPR, 0, 0);
   envDirty = true;
   if (panels.length) applyResponsiveMetrics();
   if (typeof buildRing === 'function') buildRing();
 }
 addEventListener('resize', resize);
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(resize, 80));
 
-/* ---------- phone motion + touch-drag look-around ---------- */
-let ori = null, motionOK = false, gyroOn = true;
-let panYaw = 0, panPitch = 0;
-const qT = new THREE.Quaternion(), qz = new THREE.Quaternion(), qPan = new THREE.Quaternion(), E = new THREE.Euler();
-const q1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), Z = new THREE.Vector3(0, 0, 1);
-addEventListener('deviceorientation', e => { if (e.alpha != null) ori = e; });
+/* ---------- Android Quaternion Gyroscope Engine (Tier 1 Sensor API + Tier 2 Fallback + Level Horizon) ---------- */
+let ori = null, oriAbs = false, motionOK = false, gyroOn = true, horizonLock = true;
+let sensorMode = 'TOUCH'; // 'ABS' | 'REL' | 'ORI' | 'TOUCH'
+let orientSensor = null, sensorHasReading = false;
+let panYaw = 0, panPitch = 0, yawOffset = 0, lastRawYaw = 0, hasYawInit = false;
+const qSensor = new THREE.Quaternion();
+const qRaw = new THREE.Quaternion(), qT = new THREE.Quaternion(), qScreen = new THREE.Quaternion();
+const qYawAdj = new THREE.Quaternion(), E = new THREE.Euler();
+const qWorld = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2); // -90deg X alignment
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
+const vFwd = new THREE.Vector3();
+
+function startTier2Ori(){
+  if (window._oriBound) return;
+  window._oriBound = true;
+  const onAbs = e => {
+    if (e.alpha == null) return;
+    oriAbs = true; ori = e; motionOK = true;
+    if (!sensorHasReading) sensorMode = 'ORI';
+  };
+  const onRel = e => {
+    if (e.alpha == null || oriAbs) return;
+    ori = e; motionOK = true;
+    if (!sensorHasReading) sensorMode = 'ORI';
+  };
+  addEventListener('deviceorientationabsolute', onAbs);
+  setTimeout(() => { if (!oriAbs && !sensorHasReading) addEventListener('deviceorientation', onRel); }, 1000);
+}
+
+function startOrientationSensors(){
+  let started = false;
+  const trySensor = (Ctor, label, fallbackFn) => {
+    try {
+      if (typeof Ctor !== 'function'){ if (fallbackFn) fallbackFn(); return; }
+      const s = new Ctor({frequency: 60, referenceFrame: 'device'});
+      s.addEventListener('reading', () => {
+        if (!s.quaternion) return;
+        qSensor.set(s.quaternion[0], s.quaternion[1], s.quaternion[2], s.quaternion[3]);
+        sensorHasReading = true;
+        motionOK = true;
+        sensorMode = label;
+      });
+      s.addEventListener('error', () => {
+        try { s.stop(); } catch {}
+        if (!sensorHasReading && fallbackFn) fallbackFn();
+      });
+      s.start();
+      orientSensor = s;
+      started = true;
+    } catch {
+      if (fallbackFn) fallbackFn();
+    }
+  };
+  trySensor(window.AbsoluteOrientationSensor, 'ABS', () => {
+    trySensor(window.RelativeOrientationSensor, 'REL', () => startTier2Ori());
+  });
+  setTimeout(() => {
+    if (!sensorHasReading){
+      startTier2Ori();
+      if (!started && !ori) sensorMode = 'TOUCH';
+    }
+  }, 1100);
+}
+
+function recenterGyro(silent = false){
+  yawOffset = lastRawYaw;
+  panYaw = 0; panPitch = 0;
+  if (!silent) toast('Gyro recentered');
+}
+
 function updCam(){
-  if (gyroOn && ori){
-    const d = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d;
+  const d = Math.PI / 180;
+  const so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d;
+  qScreen.setFromAxisAngle(Z_AXIS, -so);
+  let hasSensor = false;
+  if (gyroOn && sensorHasReading){
+    qRaw.copy(qSensor).premultiply(qWorld).multiply(qScreen);
+    hasSensor = true;
+  } else if (gyroOn && ori){
     E.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ');
-    qT.setFromEuler(E); qT.multiply(q1); qT.multiply(qz.setFromAxisAngle(Z, -so));
-    if (Math.abs(panYaw) > 1e-4){ qPan.setFromAxisAngle(UP, panYaw); qT.premultiply(qPan); }
-    if (camera.quaternion.angleTo(qT) > 0.004) camera.quaternion.slerp(qT, 0.4);
+    qRaw.setFromEuler(E).multiply(qWorld).multiply(qScreen);
+    hasSensor = true;
+  }
+  if (hasSensor){
+    vFwd.set(0, 0, -1).applyQuaternion(qRaw);
+    const horiz = Math.hypot(vFwd.x, vFwd.z);
+    if (horiz > 0.12) lastRawYaw = Math.atan2(-vFwd.x, -vFwd.z);
+    if (!hasYawInit){ yawOffset = lastRawYaw; hasYawInit = true; }
+    const pitch = Math.asin(THREE.MathUtils.clamp(vFwd.y, -1, 1));
+    const yaw = lastRawYaw - yawOffset + panYaw;
+    if (horizonLock){
+      E.set(pitch, yaw, 0, 'YXZ');
+      qT.setFromEuler(E);
+    } else {
+      qYawAdj.setFromAxisAngle(UP, -yawOffset + panYaw);
+      qT.copy(qRaw).premultiply(qYawAdj);
+    }
+    if (camera.quaternion.angleTo(qT) > 0.0025) camera.quaternion.slerp(qT, 0.45);
   } else {
     E.set(panPitch, panYaw, 0, 'YXZ');
     qT.setFromEuler(E);
@@ -359,9 +464,9 @@ function rayDir(x, y){ return new THREE.Vector3(x / W * 2 - 1, -(y / H) * 2 + 1,
 function fwd(){ return new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); }
 function flatFwd(){ const f = fwd(); f.y *= 0.5; return f.normalize(); }
 
-/* ---------- camera stream, hardware low-light boost & fill light ---------- */
+/* ---------- camera stream (lightweight 640x480@30fps), hardware low-light boost & fill light ---------- */
 let camFacing = 'environment', camStream = null, videoTrack = null, camCaps = {};
-let torchOn = false, nightBoostOn = true, fillLightOn = false, fillSuggested = false;
+let torchOn = false, nightBoostOn = true, fillLightOn = false, darkToastAt = 0;
 let lightMode = 'auto'; // 'auto' | 'day' | 'night'
 let isNight = false, avgLuma = 128, lastLumaT = 0, lastMpNight = null;
 
@@ -430,7 +535,7 @@ async function startCamera(facing = camFacing){
     try { camStream.getTracks().forEach(t => t.stop()); } catch {}
     camStream = null; videoTrack = null; camCaps = {}; torchOn = false;
   }
-  const constraints = {audio: false, video: {facingMode: {ideal: facing}, width: {ideal: 1280}, height: {ideal: 720}}};
+  const constraints = {audio: false, video: {facingMode: {ideal: facing}, width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 30}}};
   let s;
   try { s = await navigator.mediaDevices.getUserMedia(constraints); }
   catch { s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: facing}}); }
@@ -440,7 +545,7 @@ async function startCamera(facing = camFacing){
   cam.classList.toggle('mirror', camFacing === 'user');
   await cam.play();
   lastT = -1;
-  fillSuggested = false;
+  darkToastAt = 0;
   videoTrack = s.getVideoTracks()[0] || null;
   try {
     camCaps = (videoTrack && typeof videoTrack.getCapabilities === 'function') ? (videoTrack.getCapabilities() || {}) : {};
@@ -469,63 +574,73 @@ const vid = makePanel(`
     <div class="ytTop">
       <span class="ytBrand"><i>▶</i>YouTube</span>
       <input class="ytInput" placeholder="Search YouTube or paste link…" autocomplete="off">
-      <button data-act="ytSearch" class="kgo">🔍 Search</button>
+      <button data-act="ytSearch" class="ytRedBtn" aria-label="Search">🔍</button>
       <button data-act="ytOpenKb" aria-label="Open 3D keyboard">⌨</button>
-      <button data-act="ytSetupToggle" aria-label="API Setup">⚙</button>
+      <button data-act="ytAuthBtn" class="ytAuthBtn">Sign In</button>
+      <button data-act="ytSetupToggle" aria-label="Setup">⚙</button>
     </div>
-    <div class="ytTabs">
-      <button class="ytTab sel" data-act="ytTab" data-tab="home">🏠 Home</button>
-      <button class="ytTab" data-act="ytTab" data-tab="search">🔍 Search</button>
-      <button class="ytTab" data-act="ytTab" data-tab="library">📚 Library</button>
-      <button class="ytTab" data-act="ytTab" data-tab="account">👤 Account</button>
+    <div class="ytChips">
+      <button class="ytChip sel" data-act="ytCat" data-cat="All">All</button>
+      <button class="ytChip" data-act="ytCat" data-cat="Music">Music</button>
+      <button class="ytChip" data-act="ytCat" data-cat="Gaming">Gaming</button>
+      <button class="ytChip" data-act="ytCat" data-cat="Tech">Tech</button>
+      <button class="ytChip" data-act="ytCat" data-cat="Live">Live</button>
+      <button class="ytChip" data-act="ytCat" data-cat="Trending">Trending</button>
     </div>
     <div class="ytBody"></div>
     <div class="ytPlayerWrap" hidden>
       <div class="scr">
         <div class="ytCover" data-act="ytLoadDefault">
           <div class="ytPlayIcon">▶</div>
-          <b>YouTube Spatial Cinema</b>
+          <b>Spatial YouTube</b>
           <span>Tap or Pinch to Load Video</span>
         </div>
         <iframe class="yt" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       </div>
       <div class="ytNowBar">
         <div class="ytNowInfo">
-          <div class="ytNowTitle">YouTube Spatial Cinema</div>
+          <div class="ytNowTitle">Spatial YouTube</div>
           <div class="ytNowChan">Select any video from the feed or paste a link</div>
         </div>
         <button class="ytMini" data-act="flat" data-p="vid">👆 Touch</button>
       </div>
       <div class="ytCtlBar">
+        <button data-act="ytBackFeed" class="ytBackBtn">← Back</button>
         <button data-act="back">−10s</button>
         <button data-act="play" class="playB">Play</button>
         <button data-act="fwd">+10s</button>
         <button data-act="ytNext">Next ⏭</button>
         <button data-act="mute" class="muteB">Sound on</button>
         <button data-act="ytSaveCur" class="ytSaveB">☆ Save</button>
-        <button data-act="closer">Bigger</button>
-        <button data-act="farther">Smaller</button>
-        <button data-act="ytBackFeed" class="kgo">← Back to Feed</button>
+        <button data-act="farther" aria-label="Smaller">−</button>
+        <button data-act="closer" aria-label="Bigger">+</button>
       </div>
     </div>
+    <div class="ytNav">
+      <button class="ytNavBtn sel" data-act="ytTab" data-tab="home">🏠 Home</button>
+      <button class="ytNavBtn" data-act="ytTab" data-tab="search">🔍 Search</button>
+      <button class="ytNavBtn" data-act="ytTab" data-tab="subs">📺 Subscriptions</button>
+      <button class="ytNavBtn" data-act="ytTab" data-tab="library">📚 Library</button>
+    </div>
     <div class="ytDrawer" hidden>
-      <h3><span>⚙ YouTube API Setup</span><button class="ytMini" data-act="ytSetupToggle">✕ Close</button></h3>
+      <h3><span>⚙ YouTube API &amp; OAuth Setup</span><button class="ytMini" data-act="ytSetupToggle">✕ Close</button></h3>
       <div class="ytField">
-        <label>YouTube Data API v3 Key (stored locally in your browser)</label>
+        <label>YouTube Data API v3 Key (saved privately in localStorage)</label>
         <input class="ytApiKeyIn" type="password" placeholder="AIzaSy…" autocomplete="off" autocapitalize="off">
       </div>
       <div class="ytField">
-        <label>Google OAuth Client ID (Optional — for Account Sign-In later)</label>
+        <label>Google OAuth Client ID (for Subscriptions, Liked Videos &amp; Playlists)</label>
         <input class="ytClientIdIn" placeholder="1234567890-xxxx.apps.googleusercontent.com" autocomplete="off" autocapitalize="off">
       </div>
       <div class="row">
-        <button data-act="ytTestKey" class="kgo">Save &amp; Test Key</button>
-        <button data-act="ytClearKeys">Clear Saved Keys</button>
+        <button data-act="ytTestKey" class="ytRedBtn">Save &amp; Test</button>
+        <button data-act="ytGoogleSignIn">Sign In with Google</button>
+        <button data-act="ytClearKeys">Clear Keys</button>
       </div>
-      <div class="ytKeyMsg">Enter your YouTube Data API v3 key and tap Save &amp; Test Key to enable live Trending &amp; Search feeds.</div>
+      <div class="ytKeyMsg">Add your YouTube API Key and optional Google OAuth Client ID, then tap Save &amp; Test.</div>
     </div>
   </div>
-  <div class="grab"></div>`, 820, '', 1900);
+  <div class="grab"></div>`, 860, 'ytp', 1950);
 const info = makePanel(`
   <h2>Hand controls</h2>
   <p><b>Point</b> your index finger at a button and hold still to click</p>
@@ -580,8 +695,6 @@ const ps = makePanel(`
   <p class="sub psSt" style="margin:10px 6px 0">On your Mac open <b>raw.githack.com/Sudhakaran7/SK-Vision/main/cast.html</b> (Chrome is best), then Menu → PS5 cast → type the code.</p>`, 960, 'psp', 1950);
 ps.element.hidden = true;
 let castPeer = null;
-/* the stream plays in a tiny hidden <video>; frames are painted onto a canvas in the 3D screen
-   (iPhone drops video pictures inside tilted 3D layers, canvases don't have that bug) */
 const castV = document.createElement('video');
 castV.playsInline = true; castV.muted = true; castV.autoplay = true; castV.setAttribute('playsinline', '');
 castV.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
@@ -678,7 +791,7 @@ tickClock(); setInterval(tickClock, 5000);
 function place(o, dir, dist){ o.position.copy(dir).normalize().multiplyScalar(dist); o.lookAt(0, 0, 0); }
 function layout(){
   const f = flatFwd(), portrait = H > W;
-  const vidD = safeDistFor(vid, portrait ? 1850 : 1920);
+  const vidD = safeDistFor(vid, portrait ? 1900 : 1950);
   const sideD = safeDistFor(clock, portrait ? 1500 : 1550);
   const webD = safeDistFor(web, portrait ? 1550 : 1380);
   vid.userData.dist = vidD; info.userData.dist = sideD; web.userData.dist = webD;
@@ -737,7 +850,7 @@ async function loadWeather(){
   } catch { q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
 }
 
-/* ---------- Spatial YouTube App (Data API v3 + Official IFrame Embed + Local Library) ---------- */
+/* ---------- Native-Style Spatial YouTube App + Google OAuth 2.0 ---------- */
 const YT_KEYS = {
   api: 'skv-yt-apikey',
   client: 'skv-yt-clientid',
@@ -746,11 +859,19 @@ const YT_KEYS = {
   queue: 'skv-yt-queue'
 };
 const YT_QUICK_LINKS = [
-  {id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny 60fps 4K', channel: 'Blender Foundation'},
-  {id: 'jfKfPfyJRdk', title: 'lofi hip hop radio — beats to relax/study to', channel: 'Lofi Girl'},
-  {id: 'LXb3EKWsInQ', title: 'COSTA RICA IN 4K 60fps HDR', channel: 'Jacob + Katie Schwarz'},
-  {id: '5qap5aO4i9A', title: 'Chill Synthwave & Ambient Space Mix', channel: 'Spatial Radio'}
+  {id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny 60fps 4K', channel: 'Blender Foundation', cat: 'All'},
+  {id: 'jfKfPfyJRdk', title: 'lofi hip hop radio — beats to relax/study to', channel: 'Lofi Girl', cat: 'Music'},
+  {id: 'LXb3EKWsInQ', title: 'COSTA RICA IN 4K 60fps HDR', channel: 'Jacob + Katie Schwarz', cat: 'Trending'},
+  {id: '5qap5aO4i9A', title: 'Chill Synthwave & Ambient Space Mix', channel: 'Spatial Radio', cat: 'Live'}
 ];
+const YT_CAT_MAP = {
+  All: {type: 'popular', catId: ''},
+  Trending: {type: 'popular', catId: ''},
+  Music: {type: 'popular', catId: '10'},
+  Gaming: {type: 'popular', catId: '20'},
+  Tech: {type: 'popular', catId: '28'},
+  Live: {type: 'live', q: 'live'}
+};
 const ytStoreGet = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
 const ytStoreSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const ytStrGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
@@ -759,13 +880,13 @@ const escHtml = s => String(s || '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<
 const ytThumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
 
 let ytState = -1, ytTime = 0, muted = true, ytId = '', ytCur = null;
-let ytTab = 'home', ytView = 'feed'; // 'feed' | 'player'
-let ytTrending = [], ytSearchRes = [], ytLastQuery = '';
+let ytTab = 'home', ytCat = 'All', ytView = 'feed'; // 'feed' | 'player'
+let ytFeedCache = {}, ytSearchRes = [], ytLastQuery = '';
 let ytHistory = ytStoreGet(YT_KEYS.hist, []);
 let ytSaved = ytStoreGet(YT_KEYS.saved, []);
 let ytQueue = ytStoreGet(YT_KEYS.queue, []);
 let ytItemPool = new Map();
-let ytOAuthToken = '', ytOAuthLikes = [];
+let ytOAuthToken = '', ytUser = null, ytSubs = [], ytOAuthLikes = [], ytMyPlaylists = [];
 
 const yt = () => q(vid, '.yt');
 function ytCmd(func, args = []){ yt().contentWindow && yt().contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); }
@@ -803,6 +924,21 @@ function ytSyncSaveBtn(){
   b.classList.toggle('sel', saved);
 }
 
+function ytSyncAuthUI(){
+  const b = q(vid, '.ytAuthBtn');
+  if (!b) return;
+  if (ytOAuthToken && ytUser){
+    b.innerHTML = (ytUser.avatar ? `<img src="${escHtml(ytUser.avatar)}" alt="">` : '👤 ') + `<span>${escHtml(ytUser.name || 'Account')}</span>`;
+    b.classList.add('sel');
+  } else if (ytOAuthToken){
+    b.textContent = '✓ Signed In';
+    b.classList.add('sel');
+  } else {
+    b.textContent = 'Sign In';
+    b.classList.remove('sel');
+  }
+}
+
 function ytRecordHistory(item){
   if (!item || !item.id) return;
   const clean = ytRegisterItem(item);
@@ -812,9 +948,10 @@ function ytRecordHistory(item){
 
 function ytShowView(view){
   ytView = view;
-  const body = q(vid, '.ytBody'), pw = q(vid, '.ytPlayerWrap');
+  const body = q(vid, '.ytBody'), pw = q(vid, '.ytPlayerWrap'), chips = q(vid, '.ytChips');
   body.hidden = view !== 'feed';
   pw.hidden = view !== 'player';
+  chips.hidden = view !== 'feed' || ytTab !== 'home';
   requestAnimationFrame(() => measurePanel(vid));
 }
 
@@ -839,7 +976,6 @@ function loadYT(id, meta){
   ytSyncSaveBtn();
   measurePanel(vid);
   scheduleSave();
-  // Enrich title/channel if played via raw link and API key is saved
   if (!listId && item.title === 'YouTube Video' && ytStrGet(YT_KEYS.api)){
     fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(id)}&key=${encodeURIComponent(ytStrGet(YT_KEYS.api))}`)
       .then(r => r.json()).then(d => {
@@ -877,8 +1013,8 @@ function ytCardHtml(raw, opts = {}){
   const thumb = it.thumb || ytThumb(it.id);
   return `<div class="ytCard" data-act="ytPick" data-id="${escHtml(it.id)}">
     <div class="ytThumbWrap">
-      ${it.isPlaylist ? `<div style="display:grid;place-items:center;height:100%;font-size:28px;color:var(--acc)">📑 Playlist</div>` : `<img src="${escHtml(thumb)}" alt="" loading="lazy">`}
-      ${opts.badge ? `<span class="ytBadge">${escHtml(opts.badge)}</span>` : ''}
+      ${it.isPlaylist && !it.thumb ? `<div style="display:grid;place-items:center;height:100%;font-size:26px;color:#ff4444">📑 Playlist</div>` : `<img src="${escHtml(thumb)}" alt="" loading="lazy">`}
+      ${opts.badge ? `<span class="ytBadge">${escHtml(opts.badge)}</span>` : it.isPlaylist ? `<span class="ytBadge">PLAYLIST</span>` : ''}
     </div>
     <div class="ytCardTitle">${escHtml(it.title)}</div>
     <div class="ytCardMeta">${escHtml(it.channel)}</div>
@@ -893,111 +1029,139 @@ function ytCardHtml(raw, opts = {}){
 
 function ytSetActiveTab(tab){
   ytTab = tab;
-  vid.element.querySelectorAll('.ytTab').forEach(b => b.classList.toggle('sel', b.dataset.tab === tab));
+  vid.element.querySelectorAll('.ytNavBtn').forEach(b => b.classList.toggle('sel', b.dataset.tab === tab));
   ytShowView('feed');
   ytRenderFeed();
-  if (tab === 'home' && ytStrGet(YT_KEYS.api) && !ytTrending.length) ytFetchTrending();
+  if (tab === 'home' && ytStrGet(YT_KEYS.api) && !ytFeedCache[ytCat]) ytFetchCategory(ytCat);
+}
+
+function ytSetCategory(cat){
+  ytCat = cat;
+  vid.element.querySelectorAll('.ytChip').forEach(b => b.classList.toggle('sel', b.dataset.cat === cat));
+  ytTab = 'home';
+  vid.element.querySelectorAll('.ytNavBtn').forEach(b => b.classList.toggle('sel', b.dataset.tab === 'home'));
+  ytShowView('feed');
+  if (ytStrGet(YT_KEYS.api)) ytFetchCategory(cat);
+  else ytRenderFeed();
 }
 
 function ytRenderFeed(){
   const body = q(vid, '.ytBody');
   const apiKey = ytStrGet(YT_KEYS.api);
-  const nowBtn = ytCur ? `<button class="ytMini kgo" data-act="ytResumePlayer">▶ Back to Player</button>` : '';
+  const nowBtn = ytCur ? `<button class="ytMini ytRedBtn" data-act="ytResumePlayer">▶ Now Playing</button>` : '';
 
   if (ytTab === 'home'){
     if (apiKey){
-      const cards = ytTrending.length
-        ? `<div class="ytGrid">${ytTrending.map(v => ytCardHtml(v)).join('')}</div>`
-        : `<div class="ytEmpty"><span>Loading trending videos…</span><button class="ytMini" data-act="ytRefreshTrending">↻ Reload Trending</button></div>`;
-      body.innerHTML = `<div class="ytStatus"><span>🔥 Trending on YouTube</span><div class="row">${nowBtn}<button class="ytMini" data-act="ytRefreshTrending">↻ Refresh</button></div></div>${cards}`;
+      const list = ytFeedCache[ytCat] || [];
+      const cards = list.length
+        ? `<div class="ytGrid">${list.map(v => ytCardHtml(v)).join('')}</div>`
+        : `<div class="ytEmpty"><span>Loading ${escHtml(ytCat)} videos…</span><button class="ytMini" data-act="ytRefreshFeed">↻ Reload</button></div>`;
+      body.innerHTML = `<div class="ytStatus"><span>${escHtml(ytCat)} Feed</span><div class="row">${nowBtn}<button class="ytMini" data-act="ytRefreshFeed">↻ Refresh</button></div></div>${cards}`;
     } else {
       const savedBlock = ytSaved.length
-        ? `<div class="ytSecTitle"><span>★ Your Saved Library</span></div><div class="ytGrid">${ytSaved.slice(0, 4).map(v => ytCardHtml(v)).join('')}</div>`
+        ? `<div class="ytSecTitle"><span>★ Saved Bookmarks</span></div><div class="ytGrid">${ytSaved.slice(0, 4).map(v => ytCardHtml(v)).join('')}</div>`
         : '';
       const quickBlock = `<div class="ytSecTitle"><span>Quick Links</span></div><div class="ytGrid">${YT_QUICK_LINKS.map(v => ytCardHtml(v)).join('')}</div>`;
-      body.innerHTML = `<div class="ytStatus"><span>Add your YouTube API Key in ⚙ for live Trending &amp; Search</span><div class="row">${nowBtn}<button class="ytMini kgo" data-act="ytSetupToggle">⚙ API Setup</button></div></div>${savedBlock}${quickBlock}`;
+      body.innerHTML = `<div class="ytStatus"><span>Add your YouTube API Key in ⚙ for live feeds</span><div class="row">${nowBtn}<button class="ytMini ytRedBtn" data-act="ytSetupToggle">⚙ Setup</button></div></div>${savedBlock}${quickBlock}`;
     }
   } else if (ytTab === 'search'){
     if (!apiKey){
-      body.innerHTML = `<div class="ytEmpty"><b>YouTube API Key Needed for Live Search</b><span>You can still paste any YouTube video or playlist link in the bar above, or add your free YouTube Data API v3 key in ⚙ API Setup.</span><div class="row">${nowBtn}<button class="ytMini kgo" data-act="ytSetupToggle">⚙ Open API Setup</button></div></div>`;
+      body.innerHTML = `<div class="ytEmpty"><b>YouTube API Key Needed for Live Search</b><span>Paste any YouTube video or playlist link in the bar above, or add your YouTube Data API v3 key in ⚙ Setup.</span><div class="row">${nowBtn}<button class="ytMini ytRedBtn" data-act="ytSetupToggle">⚙ Open Setup</button></div></div>`;
     } else if (!ytSearchRes.length){
-      body.innerHTML = `<div class="ytEmpty"><b>${ytLastQuery ? `No results for "${escHtml(ytLastQuery)}"` : 'Search YouTube'}</b><span>Type keywords in the bar above (or use the ⌨ 3D keyboard) and press 🔍 Search.</span>${nowBtn}</div>`;
+      body.innerHTML = `<div class="ytEmpty"><b>${ytLastQuery ? `No results for "${escHtml(ytLastQuery)}"` : 'Search YouTube'}</b><span>Type keywords above (or tap ⌨ for the 3D keyboard) and press 🔍.</span>${nowBtn}</div>`;
     } else {
       body.innerHTML = `<div class="ytStatus"><span>Results for “${escHtml(ytLastQuery)}”</span>${nowBtn}</div><div class="ytGrid">${ytSearchRes.map(v => ytCardHtml(v)).join('')}</div>`;
     }
-  } else if (ytTab === 'library'){
-    const qBlock = `<div class="ytSecTitle"><span>⏭ Next-Up Queue (${ytQueue.length})</span>${ytQueue.length ? `<button class="ytMini" data-act="ytClearQueue">Clear</button>` : ''}</div>` +
-      (ytQueue.length ? `<div class="ytGrid">${ytQueue.map((v, i) => ytCardHtml(v, {inQueue: true, badge: '#' + (i + 1)})).join('')}</div>` : `<div class="ytEmpty">Queue is empty. Tap “+ Queue” on any video card.</div>`);
-    const sBlock = `<div class="ytSecTitle"><span>★ Bookmarks &amp; Playlists (${ytSaved.length})</span></div>` +
-      (ytSaved.length ? `<div class="ytGrid">${ytSaved.map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">No saved videos yet. Tap “☆ Save” while watching or on any card.</div>`);
-    const hBlock = `<div class="ytSecTitle"><span>🕒 Watch History (${ytHistory.length})</span>${ytHistory.length ? `<button class="ytMini" data-act="ytClearHistory">Clear</button>` : ''}</div>` +
-      (ytHistory.length ? `<div class="ytGrid">${ytHistory.slice(0, 12).map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">Videos you watch appear here automatically.</div>`);
-    body.innerHTML = `<div class="ytStatus"><span>Saved locally in your browser</span>${nowBtn}</div>${qBlock}${sBlock}${hBlock}`;
-  } else if (ytTab === 'account'){
-    const cid = ytStrGet(YT_KEYS.client);
-    if (ytOAuthToken){
-      const likesHtml = ytOAuthLikes.length
-        ? `<div class="ytSecTitle"><span>👍 Your Liked Videos</span></div><div class="ytGrid">${ytOAuthLikes.map(v => ytCardHtml(v)).join('')}</div>`
-        : `<div class="ytEmpty">Signed in! No liked videos returned.</div>`;
-      body.innerHTML = `<div class="ytStatus"><span>✓ Signed in with Google (youtube.readonly)</span><div class="row">${nowBtn}<button class="ytMini" data-act="ytGoogleSignOut">Sign Out</button></div></div>${likesHtml}`;
+  } else if (ytTab === 'subs'){
+    if (!ytOAuthToken){
+      body.innerHTML = `<div class="ytEmpty"><b>Sign In to View Subscriptions</b><span>Connect your Google OAuth Client ID in ⚙ Setup, then sign in with Google to browse your real YouTube subscriptions.</span><div class="row">${nowBtn}<button class="ytMini ytRedBtn" data-act="ytGoogleSignIn">Sign In with Google</button><button class="ytMini" data-act="ytSetupToggle">⚙ Setup</button></div></div>`;
     } else {
-      body.innerHTML = `<div class="ytAcctCard">
-        <b style="font-size:20px">YouTube Account (Optional)</b>
-        <span style="color:var(--muted);font-size:15px">${cid ? 'Google OAuth Client ID is configured. Tap below to sign in with read-only YouTube access.' : 'Ready for later: add your Google OAuth Client ID in ⚙ API Setup to enable Sign In with Google (youtube.readonly).'}</span>
-        <div class="row">
-          <button data-act="ytGoogleSignIn" class="kgo">Sign In with Google</button>
-          <button data-act="ytSetupToggle">⚙ API Setup</button>
-          ${nowBtn}
-        </div>
-      </div>`;
+      const hdr = `<div class="ytStatus"><span>Subscribed Channels (${ytSubs.length})</span><div class="row">${nowBtn}<button class="ytMini" data-act="ytGoogleSignOut">Sign Out</button></div></div>`;
+      const subsList = ytSubs.length
+        ? `<div class="ytGrid">${ytSubs.map(s => `<div class="ytSubCard" data-act="ytSubPick" data-cid="${escHtml(s.channelId)}" data-name="${escHtml(s.title)}"><img src="${escHtml(s.thumb)}" alt="" loading="lazy"><div style="min-width:0"><div class="ytCardTitle">${escHtml(s.title)}</div><div class="ytCardMeta">Tap to view latest videos</div></div></div>`).join('')}</div>`
+        : `<div class="ytEmpty">No public subscriptions found on this account.</div>`;
+      body.innerHTML = hdr + subsList;
     }
+  } else if (ytTab === 'library'){
+    const likesBlock = ytOAuthToken
+      ? `<div class="ytSecTitle"><span>👍 Liked Videos (${ytOAuthLikes.length})</span><button class="ytMini" data-act="ytGoogleSignOut">Sign Out</button></div>` +
+        (ytOAuthLikes.length ? `<div class="ytGrid">${ytOAuthLikes.slice(0, 8).map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">No liked videos returned.</div>`)
+      : '';
+    const plBlock = ytOAuthToken
+      ? `<div class="ytSecTitle"><span>📑 My Playlists (${ytMyPlaylists.length})</span></div>` +
+        (ytMyPlaylists.length ? `<div class="ytGrid">${ytMyPlaylists.map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">No playlists found.</div>`)
+      : '';
+    const qBlock = `<div class="ytSecTitle"><span>⏭ Next-Up Queue (${ytQueue.length})</span>${ytQueue.length ? `<button class="ytMini" data-act="ytClearQueue">Clear</button>` : ''}</div>` +
+      (ytQueue.length ? `<div class="ytGrid">${ytQueue.map((v, i) => ytCardHtml(v, {inQueue: true, badge: '#' + (i + 1)})).join('')}</div>` : `<div class="ytEmpty">Queue is empty. Tap “+ Queue” on any card.</div>`);
+    const sBlock = `<div class="ytSecTitle"><span>★ Bookmarks (${ytSaved.length})</span></div>` +
+      (ytSaved.length ? `<div class="ytGrid">${ytSaved.map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">No bookmarks yet. Tap ☆ Save on any video.</div>`);
+    const hBlock = `<div class="ytSecTitle"><span>🕒 Watch History (${ytHistory.length})</span>${ytHistory.length ? `<button class="ytMini" data-act="ytClearHistory">Clear</button>` : ''}</div>` +
+      (ytHistory.length ? `<div class="ytGrid">${ytHistory.slice(0, 10).map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">Videos you watch appear here automatically.</div>`);
+    const authHint = !ytOAuthToken ? `<button class="ytMini" data-act="ytGoogleSignIn">Sign In for Likes &amp; Playlists</button>` : '';
+    body.innerHTML = `<div class="ytStatus"><span>Your Library</span><div class="row">${nowBtn}${authHint}</div></div>${likesBlock}${plBlock}${qBlock}${sBlock}${hBlock}`;
   }
   requestAnimationFrame(() => measurePanel(vid));
 }
 
-async function ytFetchTrending(){
+async function ytFetchCategory(cat = ytCat, force = false){
   const key = ytStrGet(YT_KEYS.api);
   if (!key) return ytRenderFeed();
-  q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><span>Loading trending videos…</span></div>`;
+  if (!force && ytFeedCache[cat] && ytFeedCache[cat].length) return ytRenderFeed();
+  q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><span>Loading ${escHtml(cat)}…</span></div>`;
   try {
-    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=12&key=${encodeURIComponent(key)}`);
-    const d = await r.json();
-    if (!r.ok || d.error) throw new Error((d.error && d.error.message) || `HTTP ${r.status}`);
-    ytTrending = (d.items || []).map(x => ytRegisterItem({
-      id: x.id,
-      title: x.snippet && x.snippet.title,
-      channel: x.snippet && x.snippet.channelTitle,
-      thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
-    }));
+    const cfg = YT_CAT_MAP[cat] || YT_CAT_MAP.All;
+    let items = [];
+    if (cfg.type === 'live'){
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&eventType=live&maxResults=12&q=${encodeURIComponent(cfg.q)}&key=${encodeURIComponent(key)}`);
+      const d = await r.json();
+      if (!r.ok || d.error) throw new Error((d.error && d.error.message) || `HTTP ${r.status}`);
+      items = (d.items || []).filter(x => x.id && x.id.videoId).map(x => ytRegisterItem({
+        id: x.id.videoId,
+        title: x.snippet && x.snippet.title,
+        channel: x.snippet && x.snippet.channelTitle,
+        thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
+      }));
+    } else {
+      const catParam = cfg.catId ? `&videoCategoryId=${cfg.catId}` : '';
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular${catParam}&maxResults=12&key=${encodeURIComponent(key)}`);
+      const d = await r.json();
+      if (!r.ok || d.error) throw new Error((d.error && d.error.message) || `HTTP ${r.status}`);
+      items = (d.items || []).map(x => ytRegisterItem({
+        id: x.id,
+        title: x.snippet && x.snippet.title,
+        channel: x.snippet && x.snippet.channelTitle,
+        thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
+      }));
+    }
+    ytFeedCache[cat] = items;
     ytRenderFeed();
   } catch (err){
-    q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><b>Could not load Trending</b><span>${escHtml(err.message)}</span><button class="ytMini" data-act="ytSetupToggle">⚙ Check API Key</button></div>`;
+    q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><b>Could not load ${escHtml(cat)}</b><span>${escHtml(err.message)}</span><button class="ytMini" data-act="ytSetupToggle">⚙ Check API Key</button></div>`;
   }
 }
 
-async function ytRunSearch(rawQuery){
+async function ytRunSearch(rawQuery, channelId = '', channelName = ''){
   const text = (rawQuery !== undefined ? rawQuery : q(vid, '.ytInput').value).trim();
-  if (!text) return toast('Enter search keywords or a YouTube link');
-  q(vid, '.ytInput').value = text;
-  const directVid = parseId(text);
-  const directList = !directVid ? parsePlaylistId(text) : null;
-  if (directVid){
-    loadYT(directVid);
-    toast('Loaded video — tap Sound on or the player for audio');
-    return;
-  }
-  if (directList){
-    loadYT(directList, {id: directList, title: 'YouTube Playlist', channel: 'Playlist', isPlaylist: true});
-    toast('Loaded playlist');
-    return;
+  if (!text && !channelId) return toast('Enter search keywords or a YouTube link');
+  if (!channelId) q(vid, '.ytInput').value = text;
+  if (!channelId){
+    const directVid = parseId(text);
+    const directList = !directVid ? parsePlaylistId(text) : null;
+    if (directVid){ loadYT(directVid); toast('Loaded video — tap Sound on for audio'); return; }
+    if (directList){ loadYT(directList, {id: directList, title: 'YouTube Playlist', channel: 'Playlist', isPlaylist: true}); toast('Loaded playlist'); return; }
   }
   const key = ytStrGet(YT_KEYS.api);
-  ytLastQuery = text;
+  ytLastQuery = channelId ? (channelName || 'Channel uploads') : text;
   ytSetActiveTab('search');
-  if (!key){ toast('Add a YouTube API Key in ⚙ to search by keywords'); return; }
-  q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><span>Searching YouTube for “${escHtml(text)}”…</span></div>`;
+  if (!key && !ytOAuthToken){ toast('Add a YouTube API Key in ⚙ Setup to search'); return; }
+  q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><span>Searching “${escHtml(ytLastQuery)}”…</span></div>`;
   try {
-    const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&q=${encodeURIComponent(text)}&key=${encodeURIComponent(key)}`);
+    const authQ = key ? `&key=${encodeURIComponent(key)}` : '';
+    const hdrs = (!key && ytOAuthToken) ? {Authorization: 'Bearer ' + ytOAuthToken} : {};
+    const url = channelId
+      ? `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=date&maxResults=12&channelId=${encodeURIComponent(channelId)}${authQ}`
+      : `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&q=${encodeURIComponent(text)}${authQ}`;
+    const r = await fetch(url, {headers: hdrs});
     const d = await r.json();
     if (!r.ok || d.error) throw new Error((d.error && d.error.message) || `HTTP ${r.status}`);
     ytSearchRes = (d.items || []).filter(x => x.id && x.id.videoId).map(x => ytRegisterItem({
@@ -1017,10 +1181,10 @@ function ytPlayNext(auto = false){
     const next = ytQueue.shift();
     ytStoreSet(YT_KEYS.queue, ytQueue);
     loadYT(next.id, next);
-    toast('Playing next from queue: ' + next.title);
+    toast('Playing next: ' + next.title);
     return;
   }
-  const pool = ytTab === 'search' && ytSearchRes.length ? ytSearchRes : ytTrending.length ? ytTrending : YT_QUICK_LINKS;
+  const pool = ytTab === 'search' && ytSearchRes.length ? ytSearchRes : (ytFeedCache[ytCat] && ytFeedCache[ytCat].length ? ytFeedCache[ytCat] : YT_QUICK_LINKS);
   if (!pool.length) return !auto && toast('Queue is empty');
   const idx = ytCur ? pool.findIndex(x => x.id === ytCur.id) : -1;
   const next = pool[(idx + 1) % pool.length];
@@ -1045,8 +1209,8 @@ async function ytSaveAndTestKey(){
   ytStrSet(YT_KEYS.client, cid);
   if (!key){
     ytStrSet(YT_KEYS.api, '');
-    msg.className = 'ytKeyMsg err';
-    msg.textContent = 'Please paste a YouTube Data API v3 key first (Client ID saved if provided).';
+    msg.className = cid ? 'ytKeyMsg ok' : 'ytKeyMsg err';
+    msg.textContent = cid ? '✓ OAuth Client ID saved. Paste a YouTube API Key to also test public search/feeds.' : 'Please paste a YouTube Data API v3 key first.';
     return;
   }
   msg.className = 'ytKeyMsg';
@@ -1057,24 +1221,65 @@ async function ytSaveAndTestKey(){
     if (!r.ok || d.error){
       const reason = (d.error && d.error.message) || `HTTP ${r.status}`;
       msg.className = 'ytKeyMsg err';
-      msg.textContent = '✕ Key error: ' + reason;
+      msg.textContent = '✕ Error: ' + reason;
       return;
     }
     ytStrSet(YT_KEYS.api, key);
     msg.className = 'ytKeyMsg ok';
-    msg.textContent = '✓ API Connected — Trending & Search are now live!';
-    ytTrending = [];
-    if (ytTab === 'home') ytFetchTrending(); else ytRenderFeed();
+    msg.textContent = '✓ Connected — Trending, Categories & Search are live!';
+    ytFeedCache = {};
+    if (ytTab === 'home') ytFetchCategory(ytCat, true); else ytRenderFeed();
   } catch (err){
     msg.className = 'ytKeyMsg err';
     msg.textContent = '✕ Network error: ' + (err.message || 'Could not reach YouTube API');
   }
 }
 
+async function ytFetchOAuthData(){
+  if (!ytOAuthToken) return;
+  const hdrs = {Authorization: 'Bearer ' + ytOAuthToken};
+  const [chR, subR, likeR, plR] = await Promise.allSettled([
+    fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', {headers: hdrs}).then(r => r.json()),
+    fetch('https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=12', {headers: hdrs}).then(r => r.json()),
+    fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet&myRating=like&maxResults=12', {headers: hdrs}).then(r => r.json()),
+    fetch('https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=12', {headers: hdrs}).then(r => r.json())
+  ]);
+  if (chR.status === 'fulfilled' && chR.value && chR.value.items && chR.value.items[0]){
+    const sn = chR.value.items[0].snippet;
+    ytUser = {name: sn.title, avatar: sn.thumbnails && (sn.thumbnails.default || sn.thumbnails.medium).url};
+  }
+  if (subR.status === 'fulfilled' && subR.value && subR.value.items){
+    ytSubs = subR.value.items.map(x => ({
+      channelId: x.snippet && x.snippet.resourceId && x.snippet.resourceId.channelId,
+      title: x.snippet && x.snippet.title,
+      thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.default || x.snippet.thumbnails.medium).url
+    })).filter(x => x.channelId);
+  }
+  if (likeR.status === 'fulfilled' && likeR.value && likeR.value.items){
+    ytOAuthLikes = likeR.value.items.map(x => ytRegisterItem({
+      id: x.id,
+      title: x.snippet && x.snippet.title,
+      channel: x.snippet && x.snippet.channelTitle,
+      thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
+    }));
+  }
+  if (plR.status === 'fulfilled' && plR.value && plR.value.items){
+    ytMyPlaylists = plR.value.items.map(x => ytRegisterItem({
+      id: x.id,
+      title: x.snippet && x.snippet.title,
+      channel: 'My Playlist',
+      thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url,
+      isPlaylist: true
+    }));
+  }
+  ytSyncAuthUI();
+  ytRenderFeed();
+}
+
 async function ytGoogleSignIn(){
   const cid = ytStrGet(YT_KEYS.client);
   if (!cid){
-    toast('Add your Google OAuth Client ID in ⚙ API Setup first');
+    toast('Add your Google OAuth Client ID in ⚙ Setup first');
     ytToggleDrawer(true);
     return;
   }
@@ -1087,26 +1292,25 @@ async function ytGoogleSignIn(){
       callback: async resp => {
         if (resp.error || !resp.access_token){ toast('Google sign-in failed: ' + (resp.error || 'cancelled')); return; }
         ytOAuthToken = resp.access_token;
-        toast('Signed in with Google');
-        try {
-          const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet&myRating=like&maxResults=12', {
-            headers: {Authorization: 'Bearer ' + ytOAuthToken}
-          });
-          const d = await r.json();
-          ytOAuthLikes = (d.items || []).map(x => ytRegisterItem({
-            id: x.id,
-            title: x.snippet && x.snippet.title,
-            channel: x.snippet && x.snippet.channelTitle,
-            thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
-          }));
-        } catch {}
-        ytRenderFeed();
+        ytToggleDrawer(false);
+        toast('Signed in with Google — loading your YouTube account…');
+        await ytFetchOAuthData();
       }
     });
     tc.requestAccessToken();
   } catch (err){
     toast('Could not start Google Sign-In: ' + (err.message || 'error'));
   }
+}
+
+function ytGoogleSignOut(){
+  if (ytOAuthToken && window.google && google.accounts && google.accounts.oauth2){
+    try { google.accounts.oauth2.revoke(ytOAuthToken, () => {}); } catch {}
+  }
+  ytOAuthToken = ''; ytUser = null; ytSubs = []; ytOAuthLikes = []; ytMyPlaylists = [];
+  ytSyncAuthUI();
+  ytRenderFeed();
+  toast('Signed out of Google');
 }
 
 q(vid, '.ytInput').addEventListener('keydown', e => {
@@ -1116,8 +1320,9 @@ YT_QUICK_LINKS.forEach(ytRegisterItem);
 ytHistory.forEach(ytRegisterItem);
 ytSaved.forEach(ytRegisterItem);
 ytQueue.forEach(ytRegisterItem);
+ytSyncAuthUI();
 ytRenderFeed();
-if (ytStrGet(YT_KEYS.api)) ytFetchTrending();
+if (ytStrGet(YT_KEYS.api)) ytFetchCategory('All');
 
 /* ---------- space world (mobile star budget + orientation cache) ---------- */
 let world = 'room', showSkel = true;
@@ -1306,7 +1511,7 @@ function drawFx(dt){
 /* ---------- actions + responsive two-tier concentric app ring ---------- */
 const menu = $('#menu');
 const APPS = [
-  ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
+  ['YouTube', '▶', '#ff0000', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
   ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#ff4f9a', 'draw'],
   ['Pop game', '🎈', '#ffb020', 'game'], ['3D', '🧊', '#14b8d6', 'obj'], ['Space', '✦', '#6b4cff', 'worldT'],
   ['Weather', '☀', '#f5a623', 'wxHere'], ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
@@ -1329,7 +1534,7 @@ function buildRing(){
     const ang = -Math.PI / 2 + idx * Math.PI * 2 / tot + (isInner ? 0 : Math.PI / tot);
     const x = (Math.cos(ang) * R).toFixed(1), y = (Math.sin(ang) * R).toFixed(1);
     return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;margin:${-sz / 2}px 0 0 ${-sz / 2}px;font-size:${fs}px;background:${c};animation-delay:${i * 14}ms">${ic}<span>${n}</span></button>`;
-  }).join('') + `<button class="app rclose" data-act="ringClose" style="left:0;top:0;width:${cSz}px;height:${cSz}px;margin:${-cSz / 2}px 0 0 ${-cSz / 2}px;font-size:${Math.round(cSz * 0.42)}px;background:rgba(6,8,14,.85)">✕<span>Close</span></button>`;
+  }).join('') + `<button class="app rclose" data-act="ringClose" style="left:0;top:0;width:${cSz}px;height:${cSz}px;margin:${-cSz / 2}px 0 0 ${-cSz / 2}px;font-size:${Math.round(cSz * 0.42)}px;background:rgba(10,12,16,.9)">✕<span>Close</span></button>`;
 }
 buildRing();
 function showRing(x, y){
@@ -1349,9 +1554,41 @@ function ringAt(x, y, k = .35){
 }
 function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
 let toastT;
-function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
+function toast(t, actLabel = '', actName = '', dur = 2400){
+  const el = $('#toast');
+  if (actLabel && actName){
+    el.innerHTML = `<span>${escHtml(t)}</span><button class="tAct" data-act="${escHtml(actName)}">${escHtml(actLabel)}</button>`;
+    el.classList.add('hasAct');
+  } else {
+    el.textContent = t;
+    el.classList.remove('hasAct');
+  }
+  el.style.opacity = 1;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.style.opacity = 0; el.classList.remove('hasAct'); }, dur);
+}
+function syncFullscreenUI(){
+  const on = !!document.fullscreenElement;
+  $('#fsBtn').classList.toggle('sel', on);
+  $('#bFs').classList.toggle('sel', on);
+  $('#bFs').textContent = on ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
+}
+document.addEventListener('fullscreenchange', () => { syncFullscreenUI(); setTimeout(resize, 80); });
+
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
+  fullscreen: async () => {
+    try {
+      if (!document.fullscreenElement){
+        await document.documentElement.requestFullscreen();
+        try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch {}
+      } else {
+        await document.exitFullscreen();
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+      }
+      syncFullscreenUI();
+    } catch { toast('Fullscreen not supported on this browser'); }
+  },
   flipCam: async () => {
     const next = camFacing === 'environment' ? 'user' : 'environment';
     try { await startCamera(next); toast(next === 'user' ? 'Switched to Front camera' : 'Switched to Rear camera'); }
@@ -1366,7 +1603,7 @@ const acts = {
   },
   fillLight: () => {
     setFillLight(!fillLightOn);
-    toast(fillLightOn ? 'Fill light on' : 'Fill light off');
+    toast(fillLightOn ? 'Screen glow on' : 'Screen glow off');
   },
   lightMode: () => {
     lightMode = lightMode === 'auto' ? 'day' : lightMode === 'day' ? 'night' : 'auto';
@@ -1374,6 +1611,13 @@ const acts = {
     else if (lightMode === 'night') setNightState(true);
     syncLightUI();
     toast('Light mode: ' + (lightMode === 'auto' ? 'Auto' : lightMode === 'night' ? 'Night' : 'Day'));
+  },
+  recenterGyro: () => { recenterGyro(false); },
+  horizon: e => {
+    horizonLock = !horizonLock;
+    e.textContent = 'Level Horizon: ' + (horizonLock ? 'On' : 'Off');
+    e.classList.toggle('sel', horizonLock);
+    toast(horizonLock ? 'Level Horizon on (screens stay flat)' : 'Level Horizon off (full 3-DOF roll)');
   },
   gyro: e => {
     gyroOn = !gyroOn;
@@ -1403,14 +1647,13 @@ const acts = {
     ytStrSet(YT_KEYS.api, ''); ytStrSet(YT_KEYS.client, '');
     q(vid, '.ytApiKeyIn').value = ''; q(vid, '.ytClientIdIn').value = '';
     const msg = q(vid, '.ytKeyMsg'); msg.className = 'ytKeyMsg'; msg.textContent = 'Saved keys cleared.';
-    ytTrending = []; ytSearchRes = []; ytRenderFeed();
+    ytFeedCache = {}; ytSearchRes = []; ytRenderFeed();
   },
   ytTab: e => ytSetActiveTab(e.dataset.tab),
-  ytRefreshTrending: () => ytFetchTrending(),
-  ytPick: e => {
-    const id = e.dataset.id; if (!id) return;
-    loadYT(id, ytItemPool.get(id));
-  },
+  ytCat: e => ytSetCategory(e.dataset.cat),
+  ytRefreshFeed: () => ytFetchCategory(ytCat, true),
+  ytPick: e => { const id = e.dataset.id; if (id) loadYT(id, ytItemPool.get(id)); },
+  ytSubPick: e => { const cid = e.dataset.cid; if (cid) ytRunSearch('', cid, e.dataset.name); },
   ytQueueAdd: e => {
     const it = ytItemPool.get(e.dataset.id); if (!it) return;
     if (!ytQueue.some(x => x.id === it.id)){ ytQueue.push(it); ytStoreSet(YT_KEYS.queue, ytQueue); }
@@ -1442,8 +1685,9 @@ const acts = {
   ytNext: () => ytPlayNext(false),
   ytBackFeed: () => { ytShowView('feed'); ytRenderFeed(); },
   ytResumePlayer: () => { if (ytCur) ytShowView('player'); },
+  ytAuthBtn: () => { if (ytOAuthToken) ytGoogleSignOut(); else ytGoogleSignIn(); },
   ytGoogleSignIn: () => ytGoogleSignIn(),
-  ytGoogleSignOut: () => { ytOAuthToken = ''; ytOAuthLikes = []; ytRenderFeed(); toast('Signed out'); },
+  ytGoogleSignOut: () => ytGoogleSignOut(),
   play: () => { if (!ytId){ loadYT(pendingYtId || DEFAULT_YT); return; } ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'); },
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
@@ -1508,7 +1752,7 @@ const acts = {
   beep: () => { try { const a = initAudio() || new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
       o.frequency.value = 660; g.gain.value = .25; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .4);
       toast('Heard a beep? Then the phone is fine. If not: volume up, Silent mode off'); } catch { toast('Tap Sound test with your finger'); } },
-  resetLayout: () => { try { localStorage.removeItem(LKEY); } catch {} layout(); toast('Layout reset'); scheduleSave(); },
+  resetLayout: () => { try { localStorage.removeItem(LKEY); } catch {} recenterGyro(true); updCam(); layout(); toast('Layout reset'); scheduleSave(); },
   stHere: () => {
     if (lastStockSrc) q(stocks, '.stf').src = lastStockSrc;
     else stockOverview();
@@ -1518,7 +1762,12 @@ const acts = {
   stClose: () => { stocks.element.hidden = true; q(stocks, '.stf').src = 'about:blank'; scheduleSave(); },
   kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
-  recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); scheduleSave(); },
+  recenter: () => {
+    recenterGyro(true); updCam(); layout();
+    objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900));
+    toast('Gyro recentered & screens brought in front');
+    scheduleSave();
+  },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
   wx: e => { wx.element.hidden = !wx.element.hidden; if (!wx.element.hidden) measurePanel(wx); e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; scheduleSave(); },
   load: () => {
@@ -1569,7 +1818,7 @@ function panelAt(x, y){
   }
   return best && best.o;
 }
-let drag = null;  // {kind:'panel'|'obj', o, ...}
+let drag = null;
 function startDrag(kind, o, x, y){
   if (kind === 'panel'){ const c = scrOf(o.position); drag = {kind, o, ox: c[0] - x, oy: c[1] - y, span0: 0}; o.element.classList.add('held'); }
   else { drag = {kind, o, x0: x, y0: y, ry: o.rotation.y, rx: o.rotation.x, span0: 0}; o.userData.spin = false; }
@@ -1595,7 +1844,7 @@ function twoHandScale(span){
 let touchDrag = false, bgPan = null;
 let downTap = null, lastTap = {o: null, t: 0, x: 0, y: 0};
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest('[data-act],input,iframe,.ytBody,.ytDrawer,#menu,.tbar,#ring,#shot,#start')) return;
+  if (e.target.closest('[data-act],input,iframe,.ytBody,.ytChips,.ytDrawer,#menu,.tbar,#ring,#shot,#start')) return;
   const p = e.target.closest('.panel');
   if (p){
     downTap = {o: p._obj, x: e.clientX, y: e.clientY, moved: false};
@@ -1634,31 +1883,42 @@ function endPointer(e){
 document.addEventListener('pointerup', endPointer);
 document.addEventListener('pointercancel', () => endPointer(null));
 
-/* ---------- hand tracking + adaptive low-light pre-processing ---------- */
-let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
+/* ---------- Instant & Low-Light LUT Hand Tracking (256x192 throttled + 256-entry Gamma LUT) ---------- */
+let hl = null, res = null, lastT = -1, lastDetectT = 0, rFrames = 0, fps = 0, fpsT = performance.now();
+const DETECT_INTERVAL = 34; // ~29 detections/sec so render loop stays 30-60 FPS
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function toScr(p){
-  const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh);
+  const vw = cam.videoWidth || 640, vh = cam.videoHeight || 480;
+  const s = Math.max(W / vw, H / vh);
+  const ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
   const px = camFacing === 'user' ? 1 - p.x : p.x;
-  return [px * vw * s + (W - vw * s) / 2, p.y * vh * s + (H - vh * s) / 2];
+  return [px * vw * s + ox, p.y * vh * s + oy];
 }
 
-/* offscreen canvases: 320x240 low-light enhancer + 64x48 fast luma sampler */
-const procC = document.createElement('canvas'); procC.width = 320; procC.height = 240;
+/* offscreen canvases: 256x192 LUT processor + 64x48 fast histogram/luma sampler */
+const PROC_W = 256, PROC_H = 192;
+const procC = document.createElement('canvas'); procC.width = PROC_W; procC.height = PROC_H;
 const procX = procC.getContext('2d', {willReadFrequently: true});
 const lumaC = document.createElement('canvas'); lumaC.width = 64; lumaC.height = 48;
 const lumaX = lumaC.getContext('2d', {willReadFrequently: true});
-const supportsCtxFilter = (() => {
-  try { procX.filter = 'brightness(1.1)'; const ok = procX.filter !== 'none'; procX.filter = 'none'; return ok; }
-  catch { return false; }
-})();
+const activeLUT = new Uint8Array(256);
+const lumaHist = new Uint32Array(256);
+
+function rebuildLUT(lo = 6, hi = 210){
+  const span = Math.max(24, hi - lo);
+  for (let i = 0; i < 256; i++){
+    const norm = Math.min(1, Math.max(0, (i - lo) / span));
+    activeLUT[i] = Math.round(Math.pow(norm, 0.42) * 255);
+  }
+}
+rebuildLUT();
 
 function syncMpConfidence(night){
   if (!hl || lastMpNight === night) return;
   lastMpNight = night;
-  const conf = night ? 0.35 : 0.55;
+  const conf = night ? 0.25 : 0.38;
   try {
     Promise.resolve(hl.setOptions({
       minHandDetectionConfidence: conf,
@@ -1673,45 +1933,57 @@ function setNightState(night){
   isNight = night;
   applyExposure(isNight);
   syncMpConfidence(isNight);
-  if (isNight && camFacing === 'user' && !fillLightOn && !fillSuggested){
-    fillSuggested = true;
-    toast('Dark room detected — tap 💡 Fill Light to brighten your hand');
-  }
 }
 
 function sampleLuma(now){
-  if (now - lastLumaT < 500 || cam.readyState < 2 || !cam.videoWidth) return;
+  if (now - lastLumaT < 400 || cam.readyState < 2 || !cam.videoWidth) return;
   lastLumaT = now;
   try {
     lumaX.drawImage(cam, 0, 0, 64, 48);
     const d = lumaX.getImageData(0, 0, 64, 48).data;
+    lumaHist.fill(0);
     let sum = 0, cnt = 0;
-    for (let i = 0; i < d.length; i += 16){
-      sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      cnt++;
+    for (let i = 0; i < d.length; i += 8){
+      const y = (77 * d[i] + 150 * d[i + 1] + 29 * d[i + 2]) >> 8;
+      lumaHist[y]++; sum += y; cnt++;
     }
     avgLuma = cnt ? sum / cnt : 128;
+    // 2nd and 98th percentile for auto-contrast stretch
+    let acc = 0, lo = 4, hi = 220;
+    const p2 = cnt * 0.02, p98 = cnt * 0.98;
+    for (let v = 0; v < 256; v++){
+      acc += lumaHist[v];
+      if (acc <= p2) lo = v;
+      if (acc >= p98){ hi = v; break; }
+    }
+    rebuildLUT(lo, Math.max(lo + 32, hi));
     if (lightMode === 'auto'){
-      const nextNight = isNight ? avgLuma < 84 : avgLuma < 68;
+      const nextNight = isNight ? avgLuma < 100 : avgLuma < 90;
       setNightState(nextNight);
     } else {
       setNightState(lightMode === 'night');
     }
+    // Pitch dark (< 25): offer one-tap Torch (rear) or Screen Glow (front)
+    if (avgLuma < 25 && now - darkToastAt > 25000){
+      if (camFacing === 'environment' && camCaps && camCaps.torch && !torchOn){
+        darkToastAt = now;
+        toast('Very dark room — enable rear torch?', '🔦 Torch On', 'torch', 5000);
+      } else if (camFacing === 'user' && !fillLightOn){
+        darkToastAt = now;
+        toast('Very dark room — enable screen glow?', '💡 Glow On', 'fillLight', 5000);
+      }
+    }
   } catch {}
 }
 
-function enhanceFrame(){
-  if (supportsCtxFilter){
-    procX.filter = 'brightness(1.75) contrast(1.35)';
-    procX.drawImage(cam, 0, 0, 320, 240);
-    procX.filter = 'none';
-  } else {
-    procX.drawImage(cam, 0, 0, 320, 240);
-    const img = procX.getImageData(0, 0, 320, 240), d = img.data;
+function prepareTrackingFrame(){
+  procX.drawImage(cam, 0, 0, PROC_W, PROC_H);
+  if (isNight){
+    const img = procX.getImageData(0, 0, PROC_W, PROC_H), d = img.data, lut = activeLUT;
     for (let i = 0; i < d.length; i += 4){
-      d[i]     = Math.min(255, Math.max(0, ((d[i]     - 128) * 1.35 + 128) * 1.75));
-      d[i + 1] = Math.min(255, Math.max(0, ((d[i + 1] - 128) * 1.35 + 128) * 1.75));
-      d[i + 2] = Math.min(255, Math.max(0, ((d[i + 2] - 128) * 1.35 + 128) * 1.75));
+      d[i]     = lut[d[i]];
+      d[i + 1] = lut[d[i + 1]];
+      d[i + 2] = lut[d[i + 2]];
     }
     procX.putImageData(img, 0, 0);
   }
@@ -1723,7 +1995,7 @@ async function loadHands(st){
   const {FilesetResolver, HandLandmarker} = await import(base + '/vision_bundle.mjs');
   const files = await FilesetResolver.forVisionTasks(base + '/wasm');
   const opts = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d},
-    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .55, minHandPresenceConfidence: .55, minTrackingConfidence: .55});
+    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .38, minHandPresenceConfidence: .38, minTrackingConfidence: .38});
   try { hl = await HandLandmarker.createFromOptions(files, opts('GPU')); }
   catch { st('GPU busy, using CPU…'); hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
   lastMpNight = false;
@@ -1731,20 +2003,21 @@ async function loadHands(st){
 }
 let handsPaused = false;
 function track(now){
-  if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT) return;
+  if (handsPaused || !hl || cam.readyState < 2) return;
+  if (now - lastDetectT < DETECT_INTERVAL || cam.currentTime === lastT) return;
+  lastDetectT = now;
   lastT = cam.currentTime;
   sampleLuma(now);
   try {
-    const src = isNight ? enhanceFrame() : cam;
+    const src = prepareTrackingFrame();
     res = hl.detectForVideo(src, now);
-    frames++;
   } catch {}
 }
 
-/* adaptive velocity-based One-Euro cursor smoother + 180ms hand-loss grace */
+/* exponential velocity-adaptive cursor smoothing + 250ms hand-loss grace period */
 const cur = {x: 0, y: 0, on: false};
 const euro = {x: 0, y: 0, dx: 0, dy: 0, init: false};
-const HAND_LOSS_GRACE = 0.18;
+const HAND_LOSS_GRACE = 0.25;
 let handLostT = 0;
 function euroAlpha(cutoff, dt){ const r = 2 * Math.PI * cutoff * Math.max(dt, 1e-3); return r / (r + 1); }
 function smoothCursor(tx, ty, dt){
@@ -1769,7 +2042,7 @@ const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hov
 let lastPickT = 0, lastPickX = -999, lastPickY = -999, cachedPick = null;
 function pick(x, y){
   const el = document.elementFromPoint(x, y), b = el ? el.closest('[data-act]') : null;
-  if (b && mode !== 'ui' && !b.closest('#hud')) return null;   // drawing/game: screens ignore your hand
+  if (b && mode !== 'ui' && !b.closest('#hud')) return null;
   return b;
 }
 function pickThrottled(x, y, now){
@@ -1797,7 +2070,7 @@ function focusToggle(o){
 }
 function pinchStart(size){
   pinching = true;
-  const t = hoverEl || pick(cur.x, cur.y);        // sticky: use what you were aiming at before fingers closed
+  const t = hoverEl || pick(cur.x, cur.y);
   if (t){ run(t); return; }
   uiTick('pinch');
   if (mode === 'draw'){
@@ -1818,8 +2091,6 @@ function pinchEnd(){
   if (stroke && keepDraw) scheduleSave();
   pend = null; stroke = null; endDrag();
 }
-/* left/right hands (labels checked on phone camera).
-   handCfg.pointer = which hand drives the cursor; more roles can be assigned later. */
 let swapLR = false; const handCfg = {pointer: 'R'}; let sides = '';
 function drawHand(P, size){
   hx.beginPath(); PALM.forEach((i, k) => k ? hx.lineTo(...P[i]) : hx.moveTo(...P[i])); hx.closePath();
@@ -1864,13 +2135,11 @@ function handle(dt, now){
   const ext = (t, p) => dist(P[0], P[t]) > dist(P[0], P[p]) * 1.12;
   const pointing = ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pd > .42;
 
-  // cursor: fingertip when pointing, between thumb and index otherwise
   const tx = pointing ? P[8][0] : (P[4][0] + P[8][0]) / 2, ty = pointing ? P[8][1] : (P[4][1] + P[8][1]) / 2;
   if (!cur.on){ euro.init = false; cur.on = true; }
   const [sx, sy] = smoothCursor(tx, ty, dt);
   cur.x = sx; cur.y = sy;
 
-  // pinch (looser than v1 so it catches easier)
   if (!pinching && pd < .33) pinchStart(size);
   else if (pinching && pd > .5) pinchEnd();
   if (pend && !drag && (dist([cur.x, cur.y], [pend.x, pend.y]) > 18 || performance.now() - pend.t > 250)) startDrag('panel', pend.o, pend.x, pend.y);
@@ -1891,16 +2160,13 @@ function handle(dt, now){
   const over = !pinching && mode === 'ui' && !hoverEl && panelAt(cur.x, cur.y);
   for (const o of panels) o.element.classList.toggle('aim', o === over || (drag && drag.o === o));
 
-  // point-and-hold to click
   if (pointing && !pinching && hoverEl && hoverEl !== dwellDone){
     if (hoverEl === dwellEl) dwellT += dt; else { dwellEl = hoverEl; dwellT = 0; }
     if (dwellT > dwellNeed()){ run(hoverEl); dwellDone = hoverEl; dwellT = 0; }
   } else { dwellT = 0; if (hoverEl !== dwellDone) dwellDone = null; if (!hoverEl) dwellDone = null; }
 
-  // fist (all four fingers curled) closes the app ring and the settings menu
   const isFist = Q => [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(Q[0], Q[t]) < dist(Q[0], Q[p]) * 1.0);
   if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; } } else fistT = 0;
-  // open palm (either hand) held still -> app ring around that hand
   const isOpen = Q => { const sz = dist(Q[0], Q[9]) || 1, e2 = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
     return dist(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
   const PH = hands.find(h => h !== P && isOpen(h)) || (isOpen(P) && !pinching ? P : null);
@@ -1914,7 +2180,6 @@ function handle(dt, now){
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
   }
 
-  // ray + cursor
   const hot = !!hoverEl || pinching || !!over;
   const g = hx.createLinearGradient(P[0][0], P[0][1], cur.x, cur.y);
   g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, hot ? 'rgba(94,224,255,.95)' : 'rgba(255,255,255,.8)');
@@ -1930,7 +2195,7 @@ function handle(dt, now){
     hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .9));
     hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 6; hx.stroke();
   }
-  return hands.map(h => h[8]);   // fingertips, for the pop game
+  return hands.map(h => h[8]);
 }
 
 /* ---------- remember layout (event-driven debounced save) ---------- */
@@ -2006,14 +2271,14 @@ function flatOff(){
   camEl.style.transform = flatSaved.camT; camEl.style.transformStyle = flatSaved.camS || 'preserve-3d'; el.style.transform = flatSaved.elT;
   for (const p of panels) p.element.style.visibility = '';
   $('#gl').style.visibility = '';
-  flatO.position.x += .01;   // make the 3D renderer redraw this screen
+  flatO.position.x += .01;
   flatO = null; $('#flatBar').hidden = true;
 }
 
 /* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
 const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', wx: '', web: '🌐 Browser', kb: '⌨ Keyboard', stocks: '📈 Stocks', sp: '♫ Spotify', ps: '🎮 PS5'};
 function snapshot(){
-  const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
+  const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
   const x = c.getContext('2d'); x.scale(DPR, DPR);
   if (world === 'room' && cam.videoWidth){
     const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh);
@@ -2027,7 +2292,7 @@ function snapshot(){
     const qd = [[-w, h], [w, h], [w, -h], [-w, -h]].map(([a, b]) => scrOf(o.localToWorld(new THREE.Vector3(a, b, 0))));
     if (qd.some(p => p[2] > 1 || !isFinite(p[0]))) continue;
     x.beginPath(); qd.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
-    x.fillStyle = 'rgba(6,8,14,.85)'; x.fill(); x.strokeStyle = 'rgba(94,224,255,.35)'; x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = 'rgba(12,14,18,.9)'; x.fill(); x.strokeStyle = 'rgba(94,224,255,.35)'; x.lineWidth = 1.5; x.stroke();
     const cx = qd.reduce((a, p) => a + p[0], 0) / 4, cy = qd.reduce((a, p) => a + p[1], 0) / 4, pw = Math.hypot(qd[1][0] - qd[0][0], qd[1][1] - qd[0][1]);
     const label = k === 'clock' ? q(clock, '.t').textContent : k === 'wx' ? `${q(wx, '.wxI').textContent} ${q(wx, '.wxT').textContent}` : PNAME[k];
     x.fillStyle = '#fff'; x.font = `700 ${Math.max(12, Math.min(40, pw / 9))}px -apple-system,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -2035,7 +2300,7 @@ function snapshot(){
   }
   gl.render(glScene, camera); x.drawImage($('#gl'), 0, 0, W, H);
   x.drawImage(fxc, 0, 0, W, H); x.drawImage(hc, 0, 0, W, H);
-  x.fillStyle = 'rgba(5,7,12,.72)'; x.fillRect(W - 128, H - 40, 116, 28);
+  x.fillStyle = 'rgba(10,12,16,.8)'; x.fillRect(W - 128, H - 40, 116, 28);
   x.fillStyle = '#5ee0ff'; x.font = '700 15px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('SK Vision', W - 70, H - 25);
   const url = c.toDataURL('image/jpeg', .9);
   $('#shotImg').src = url; $('#shot').hidden = false; hideRing(); toggleMenu(false);
@@ -2057,11 +2322,12 @@ function loop(now){
   if (world === 'space') drawEnv();
   drawFx(dt);
   gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
+  rFrames++;
   if (now - fpsT > 1000){
-    fps = frames; frames = 0; fpsT = now;
+    fps = rFrames; rFrames = 0; fpsT = now;
     $('#dot').classList.toggle('ok', tips.length > 0);
-    const motionLbl = (gyroOn && motionOK && ori) ? 'Gyro on' : 'Touch look';
-    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` + (isNight ? ' · 🌙' : ' · ☀️') : 'Hands off') + ` · ${motionLbl}`;
+    const badge = gyroOn ? sensorMode : 'TOUCH';
+    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show hand') : 'Hands off') + ` · ${fps} fps · ${badge}` + (isNight ? ' · 🌙' : ' · ☀️');
   }
   requestAnimationFrame(loop);
 }
@@ -2082,10 +2348,12 @@ $('#go').addEventListener('click', async () => {
   try {
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')
       motionOK = (await DeviceOrientationEvent.requestPermission()) === 'granted';
-    else motionOK = 'DeviceOrientationEvent' in window;
+    else motionOK = ('AbsoluteOrientationSensor' in window) || ('RelativeOrientationSensor' in window) || ('DeviceOrientationEvent' in window);
   } catch { motionOK = false; }
-  if (!motionOK){
-    gyroOn = false;
+  if (motionOK){
+    startOrientationSensors();
+  } else {
+    gyroOn = false; sensorMode = 'TOUCH';
     $('#bGyro').textContent = 'Gyro: Off';
     $('#bGyro').classList.remove('sel');
   }
