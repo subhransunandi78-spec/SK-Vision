@@ -38,6 +38,49 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 .ytPlayIcon{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:34px;padding-left:5px;background:rgba(94,224,255,.18);border:2px solid var(--acc);color:var(--acc);box-shadow:0 0 26px rgba(94,224,255,.32)}
 .ytCover b{font-size:24px;letter-spacing:-.01em;color:var(--ink)}
 .ytCover span{font-size:16px;color:var(--muted)}
+/* Spatial YouTube App styles (scoped to .ytApp inside vid panel) */
+.ytApp{position:relative;display:grid;gap:10px}
+.ytTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ytBrand{display:inline-flex;align-items:center;gap:7px;font-size:20px;font-weight:700;letter-spacing:-.01em;padding:0 6px 0 4px;white-space:nowrap}
+.ytBrand i{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:7px;background:#ff2d2d;color:#fff;font-style:normal;font-size:13px;padding-left:2px;box-shadow:0 0 14px rgba(255,45,45,.45)}
+.ytInput{flex:1;min-width:170px;min-height:48px;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 16px;outline:none}
+.ytInput:focus{border-color:var(--acc);box-shadow:0 0 0 2px rgba(94,224,255,.2)}
+.ytTop button{min-height:48px;padding:0 16px;font-size:16px}
+.ytTabs{display:flex;gap:8px;flex-wrap:wrap}
+.ytTab{flex:1;min-width:110px;min-height:46px;padding:0 12px;font-size:15px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.ytTab.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.15);box-shadow:0 0 14px rgba(94,224,255,.22)}
+.ytBody{height:430px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px 2px;display:grid;align-content:start;gap:12px}
+.ytBody[hidden],.ytPlayerWrap[hidden],.ytDrawer[hidden]{display:none}
+.ytStatus{font-size:15px;color:var(--muted);padding:4px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ytGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ytCard{display:grid;gap:7px;padding:9px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:left;cursor:pointer;transition:transform .12s,border-color .14s,background .14s}
+.ytCard.hover,.ytCard:hover{border-color:var(--acc);background:rgba(94,224,255,.12)}
+.ytCard.flash{transform:scale(.97);border-color:var(--acc)}
+.ytThumbWrap{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#080c16}
+.ytThumbWrap img{width:100%;height:100%;object-fit:cover;display:block}
+.ytBadge{position:absolute;right:6px;bottom:6px;background:rgba(3,5,10,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700;color:#fff}
+.ytCardTitle{font-size:15px;font-weight:600;line-height:1.28;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytCardMeta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytCardRow{display:flex;gap:6px;margin-top:2px}
+.ytMini{min-height:38px;padding:0 12px;font-size:13px;border-radius:10px;background:rgba(255,255,255,.08)}
+.ytSecTitle{font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8fa0c0;margin:4px 4px 0;display:flex;align-items:center;justify-content:space-between}
+.ytEmpty{padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.16);text-align:center;display:grid;gap:10px;justify-items:center;color:var(--muted);font-size:15px}
+.ytPlayerWrap{display:grid;gap:10px}
+.ytNowBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 6px}
+.ytNowInfo{min-width:0;flex:1}
+.ytNowTitle{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytNowChan{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytCtlBar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ytCtlBar button{min-height:52px;padding:0 16px;font-size:16px}
+.ytDrawer{position:absolute;inset:0;z-index:8;background:rgba(4,6,12,.96);border:1px solid rgba(94,224,255,.32);border-radius:20px;padding:16px;display:grid;align-content:start;gap:12px;overflow-y:auto;touch-action:pan-y;box-shadow:0 20px 56px rgba(0,0,0,.85)}
+.ytDrawer h3{margin:0;font-size:20px;display:flex;align-items:center;justify-content:space-between}
+.ytField{display:grid;gap:6px}
+.ytField label{font-size:14px;color:var(--muted);font-weight:600}
+.ytField input{width:100%;min-height:48px;font:15px inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:0 14px}
+.ytKeyMsg{font-size:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--muted)}
+.ytKeyMsg.ok{background:rgba(30,190,110,.16);border-color:#3dff9a;color:#9effcb}
+.ytKeyMsg.err{background:rgba(255,68,88,.16);border-color:#ff5d6c;color:#ffb4bc}
+.ytAcctCard{padding:18px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);display:grid;gap:12px;justify-items:start}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
 .grab::after{content:"";width:150px;height:8px;border-radius:9px;background:rgba(255,255,255,.32);transition:background .15s,box-shadow .15s}
 .held .grab::after{background:var(--acc);box-shadow:0 0 12px rgba(94,224,255,.7)}
@@ -172,7 +215,7 @@ button.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.
     <h3>Drawings</h3>
     <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
     <h3>Play a YouTube link</h3>
-    <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
+    <div class="row"><input id="url" placeholder="Paste a YouTube link or search" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
   <button id="menuBtn" data-act="menu">Menu</button>
@@ -422,19 +465,67 @@ const q = (o, s) => o.element.querySelector(s);
 const DEFAULT_YT = 'aqz-KE-bpKQ';
 let pendingYtId = DEFAULT_YT;
 const vid = makePanel(`
-  <div class="scr">
-    <div class="ytCover" data-act="ytLoadDefault">
-      <div class="ytPlayIcon">▶</div>
-      <b>YouTube Spatial Cinema</b>
-      <span>Tap or Pinch to Load Video</span>
+  <div class="ytApp">
+    <div class="ytTop">
+      <span class="ytBrand"><i>▶</i>YouTube</span>
+      <input class="ytInput" placeholder="Search YouTube or paste link…" autocomplete="off">
+      <button data-act="ytSearch" class="kgo">🔍 Search</button>
+      <button data-act="ytOpenKb" aria-label="Open 3D keyboard">⌨</button>
+      <button data-act="ytSetupToggle" aria-label="API Setup">⚙</button>
     </div>
-    <iframe class="yt" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div class="ytTabs">
+      <button class="ytTab sel" data-act="ytTab" data-tab="home">🏠 Home</button>
+      <button class="ytTab" data-act="ytTab" data-tab="search">🔍 Search</button>
+      <button class="ytTab" data-act="ytTab" data-tab="library">📚 Library</button>
+      <button class="ytTab" data-act="ytTab" data-tab="account">👤 Account</button>
+    </div>
+    <div class="ytBody"></div>
+    <div class="ytPlayerWrap" hidden>
+      <div class="scr">
+        <div class="ytCover" data-act="ytLoadDefault">
+          <div class="ytPlayIcon">▶</div>
+          <b>YouTube Spatial Cinema</b>
+          <span>Tap or Pinch to Load Video</span>
+        </div>
+        <iframe class="yt" hidden referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="ytNowBar">
+        <div class="ytNowInfo">
+          <div class="ytNowTitle">YouTube Spatial Cinema</div>
+          <div class="ytNowChan">Select any video from the feed or paste a link</div>
+        </div>
+        <button class="ytMini" data-act="flat" data-p="vid">👆 Touch</button>
+      </div>
+      <div class="ytCtlBar">
+        <button data-act="back">−10s</button>
+        <button data-act="play" class="playB">Play</button>
+        <button data-act="fwd">+10s</button>
+        <button data-act="ytNext">Next ⏭</button>
+        <button data-act="mute" class="muteB">Sound on</button>
+        <button data-act="ytSaveCur" class="ytSaveB">☆ Save</button>
+        <button data-act="closer">Bigger</button>
+        <button data-act="farther">Smaller</button>
+        <button data-act="ytBackFeed" class="kgo">← Back to Feed</button>
+      </div>
+    </div>
+    <div class="ytDrawer" hidden>
+      <h3><span>⚙ YouTube API Setup</span><button class="ytMini" data-act="ytSetupToggle">✕ Close</button></h3>
+      <div class="ytField">
+        <label>YouTube Data API v3 Key (stored locally in your browser)</label>
+        <input class="ytApiKeyIn" type="password" placeholder="AIzaSy…" autocomplete="off" autocapitalize="off">
+      </div>
+      <div class="ytField">
+        <label>Google OAuth Client ID (Optional — for Account Sign-In later)</label>
+        <input class="ytClientIdIn" placeholder="1234567890-xxxx.apps.googleusercontent.com" autocomplete="off" autocapitalize="off">
+      </div>
+      <div class="row">
+        <button data-act="ytTestKey" class="kgo">Save &amp; Test Key</button>
+        <button data-act="ytClearKeys">Clear Saved Keys</button>
+      </div>
+      <div class="ytKeyMsg">Enter your YouTube Data API v3 key and tap Save &amp; Test Key to enable live Trending &amp; Search feeds.</div>
+    </div>
   </div>
-  <div class="grab"></div>
-  <div class="bar">
-    <button data-act="back">−10s</button><button data-act="play" class="playB">Play</button><button data-act="fwd">+10s</button>
-    <button data-act="flat" data-p="vid">👆 Touch</button><button data-act="mute" class="muteB">Sound on</button><button data-act="closer">Bigger</button><button data-act="farther">Smaller</button>
-  </div>`, 760, '', 1850);
+  <div class="grab"></div>`, 820, '', 1900);
 const info = makePanel(`
   <h2>Hand controls</h2>
   <p><b>Point</b> your index finger at a button and hold still to click</p>
@@ -587,7 +678,7 @@ tickClock(); setInterval(tickClock, 5000);
 function place(o, dir, dist){ o.position.copy(dir).normalize().multiplyScalar(dist); o.lookAt(0, 0, 0); }
 function layout(){
   const f = flatFwd(), portrait = H > W;
-  const vidD = safeDistFor(vid, portrait ? 1750 : 1850);
+  const vidD = safeDistFor(vid, portrait ? 1850 : 1920);
   const sideD = safeDistFor(clock, portrait ? 1500 : 1550);
   const webD = safeDistFor(web, portrait ? 1550 : 1380);
   vid.userData.dist = vidD; info.userData.dist = sideD; web.userData.dist = webD;
@@ -646,38 +737,387 @@ async function loadWeather(){
   } catch { q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
 }
 
-/* ---------- YouTube via lazy embed + postMessage API ---------- */
-let ytState = -1, ytTime = 0, muted = true, ytId = '';
+/* ---------- Spatial YouTube App (Data API v3 + Official IFrame Embed + Local Library) ---------- */
+const YT_KEYS = {
+  api: 'skv-yt-apikey',
+  client: 'skv-yt-clientid',
+  hist: 'skv-yt-history',
+  saved: 'skv-yt-saved',
+  queue: 'skv-yt-queue'
+};
+const YT_QUICK_LINKS = [
+  {id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny 60fps 4K', channel: 'Blender Foundation'},
+  {id: 'jfKfPfyJRdk', title: 'lofi hip hop radio — beats to relax/study to', channel: 'Lofi Girl'},
+  {id: 'LXb3EKWsInQ', title: 'COSTA RICA IN 4K 60fps HDR', channel: 'Jacob + Katie Schwarz'},
+  {id: '5qap5aO4i9A', title: 'Chill Synthwave & Ambient Space Mix', channel: 'Spatial Radio'}
+];
+const ytStoreGet = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
+const ytStoreSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const ytStrGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const ytStrSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch {} };
+const escHtml = s => String(s || '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
+const ytThumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+
+let ytState = -1, ytTime = 0, muted = true, ytId = '', ytCur = null;
+let ytTab = 'home', ytView = 'feed'; // 'feed' | 'player'
+let ytTrending = [], ytSearchRes = [], ytLastQuery = '';
+let ytHistory = ytStoreGet(YT_KEYS.hist, []);
+let ytSaved = ytStoreGet(YT_KEYS.saved, []);
+let ytQueue = ytStoreGet(YT_KEYS.queue, []);
+let ytItemPool = new Map();
+let ytOAuthToken = '', ytOAuthLikes = [];
+
 const yt = () => q(vid, '.yt');
 function ytCmd(func, args = []){ yt().contentWindow && yt().contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); }
-function loadYT(id){
-  ytId = id; pendingYtId = id;
-  const f = yt(), cov = q(vid, '.ytCover');
-  if (cov) cov.hidden = true;
-  f.hidden = false;
-  muted = true; ytState = -1; ytTime = 0;
-  const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
-  f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
-  f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
-  syncBtns();
-  measurePanel(vid);
-  scheduleSave();
-}
-addEventListener('message', e => {
-  if (!/youtube/.test(e.origin)) return;
-  let d; try { d = JSON.parse(e.data); } catch { return; }
-  const i = d && d.info; if (!i || typeof i !== 'object') return;
-  if ('playerState' in i) ytState = i.playerState;
-  if ('currentTime' in i) ytTime = i.currentTime;
-  if ('muted' in i) muted = i.muted;
-  syncBtns();
-});
-function syncBtns(){ q(vid, '.playB').textContent = ytState === 1 ? 'Pause' : 'Play'; q(vid, '.muteB').textContent = muted ? 'Sound on' : 'Mute'; }
+
 function parseId(s){
   s = (s || '').trim();
   const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
   return m ? m[1] : (/^[\w-]{11}$/.test(s) ? s : null);
 }
+function parsePlaylistId(s){
+  s = (s || '').trim();
+  const m = s.match(/[?&]list=([\w-]{12,})/);
+  return m ? m[1] : null;
+}
+
+function ytRegisterItem(item){
+  if (!item || !item.id) return item;
+  const norm = {
+    id: item.id,
+    title: item.title || 'YouTube Video',
+    channel: item.channel || 'YouTube',
+    thumb: item.thumb || (item.isPlaylist ? '' : ytThumb(item.id)),
+    isPlaylist: !!item.isPlaylist
+  };
+  ytItemPool.set(norm.id, norm);
+  return norm;
+}
+function ytIsSaved(id){ return ytSaved.some(x => x.id === id); }
+
+function ytSyncSaveBtn(){
+  const b = q(vid, '.ytSaveB');
+  if (!b) return;
+  const saved = !!(ytCur && ytIsSaved(ytCur.id));
+  b.textContent = saved ? '★ Saved' : '☆ Save';
+  b.classList.toggle('sel', saved);
+}
+
+function ytRecordHistory(item){
+  if (!item || !item.id) return;
+  const clean = ytRegisterItem(item);
+  ytHistory = [clean, ...ytHistory.filter(x => x.id !== clean.id)].slice(0, 40);
+  ytStoreSet(YT_KEYS.hist, ytHistory);
+}
+
+function ytShowView(view){
+  ytView = view;
+  const body = q(vid, '.ytBody'), pw = q(vid, '.ytPlayerWrap');
+  body.hidden = view !== 'feed';
+  pw.hidden = view !== 'player';
+  requestAnimationFrame(() => measurePanel(vid));
+}
+
+function loadYT(id, meta){
+  const listId = meta && meta.isPlaylist ? id : null;
+  const item = ytRegisterItem(meta || ytItemPool.get(id) || {id, title: 'YouTube Video', channel: 'YouTube'});
+  ytId = id; pendingYtId = id; ytCur = item;
+  ytRecordHistory(item);
+  ytShowView('player');
+  const f = yt(), cov = q(vid, '.ytCover');
+  if (cov) cov.hidden = true;
+  f.hidden = false;
+  muted = true; ytState = -1; ytTime = 0;
+  q(vid, '.ytNowTitle').textContent = item.title || 'YouTube Video';
+  q(vid, '.ytNowChan').textContent = item.channel || 'YouTube';
+  const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
+  f.onload = () => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
+  f.src = listId
+    ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&enablejsapi=1&rel=0&playsinline=1&autoplay=1&mute=1${origin}`
+    : `https://www.youtube.com/embed/${encodeURIComponent(id)}?enablejsapi=1&rel=0&playsinline=1&autoplay=1&mute=1${origin}`;
+  syncBtns();
+  ytSyncSaveBtn();
+  measurePanel(vid);
+  scheduleSave();
+  // Enrich title/channel if played via raw link and API key is saved
+  if (!listId && item.title === 'YouTube Video' && ytStrGet(YT_KEYS.api)){
+    fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(id)}&key=${encodeURIComponent(ytStrGet(YT_KEYS.api))}`)
+      .then(r => r.json()).then(d => {
+        const sn = d && d.items && d.items[0] && d.items[0].snippet;
+        if (!sn) return;
+        const upd = ytRegisterItem({id, title: sn.title, channel: sn.channelTitle, thumb: (sn.thumbnails && (sn.thumbnails.medium || sn.thumbnails.default) || {}).url || ytThumb(id)});
+        if (ytCur && ytCur.id === id){
+          ytCur = upd;
+          q(vid, '.ytNowTitle').textContent = upd.title;
+          q(vid, '.ytNowChan').textContent = upd.channel;
+        }
+        ytRecordHistory(upd);
+      }).catch(() => {});
+  }
+}
+
+addEventListener('message', e => {
+  if (!/youtube/.test(e.origin)) return;
+  let d; try { d = JSON.parse(e.data); } catch { return; }
+  const i = d && d.info; if (!i || typeof i !== 'object') return;
+  if ('playerState' in i){
+    const prevS = ytState;
+    ytState = i.playerState;
+    if (ytState === 0 && prevS !== 0 && ytQueue.length) ytPlayNext(true);
+  }
+  if ('currentTime' in i) ytTime = i.currentTime;
+  if ('muted' in i) muted = i.muted;
+  syncBtns();
+});
+function syncBtns(){ q(vid, '.playB').textContent = ytState === 1 ? 'Pause' : 'Play'; q(vid, '.muteB').textContent = muted ? 'Sound on' : 'Mute'; }
+
+function ytCardHtml(raw, opts = {}){
+  const it = ytRegisterItem(raw);
+  const saved = ytIsSaved(it.id);
+  const thumb = it.thumb || ytThumb(it.id);
+  return `<div class="ytCard" data-act="ytPick" data-id="${escHtml(it.id)}">
+    <div class="ytThumbWrap">
+      ${it.isPlaylist ? `<div style="display:grid;place-items:center;height:100%;font-size:28px;color:var(--acc)">📑 Playlist</div>` : `<img src="${escHtml(thumb)}" alt="" loading="lazy">`}
+      ${opts.badge ? `<span class="ytBadge">${escHtml(opts.badge)}</span>` : ''}
+    </div>
+    <div class="ytCardTitle">${escHtml(it.title)}</div>
+    <div class="ytCardMeta">${escHtml(it.channel)}</div>
+    <div class="ytCardRow">
+      ${opts.inQueue
+        ? `<button class="ytMini" data-act="ytQueueRem" data-id="${escHtml(it.id)}">✕ Remove</button>`
+        : `<button class="ytMini" data-act="ytQueueAdd" data-id="${escHtml(it.id)}">+ Queue</button>`}
+      <button class="ytMini ${saved ? 'sel' : ''}" data-act="ytSaveItem" data-id="${escHtml(it.id)}">${saved ? '★' : '☆'}</button>
+    </div>
+  </div>`;
+}
+
+function ytSetActiveTab(tab){
+  ytTab = tab;
+  vid.element.querySelectorAll('.ytTab').forEach(b => b.classList.toggle('sel', b.dataset.tab === tab));
+  ytShowView('feed');
+  ytRenderFeed();
+  if (tab === 'home' && ytStrGet(YT_KEYS.api) && !ytTrending.length) ytFetchTrending();
+}
+
+function ytRenderFeed(){
+  const body = q(vid, '.ytBody');
+  const apiKey = ytStrGet(YT_KEYS.api);
+  const nowBtn = ytCur ? `<button class="ytMini kgo" data-act="ytResumePlayer">▶ Back to Player</button>` : '';
+
+  if (ytTab === 'home'){
+    if (apiKey){
+      const cards = ytTrending.length
+        ? `<div class="ytGrid">${ytTrending.map(v => ytCardHtml(v)).join('')}</div>`
+        : `<div class="ytEmpty"><span>Loading trending videos…</span><button class="ytMini" data-act="ytRefreshTrending">↻ Reload Trending</button></div>`;
+      body.innerHTML = `<div class="ytStatus"><span>🔥 Trending on YouTube</span><div class="row">${nowBtn}<button class="ytMini" data-act="ytRefreshTrending">↻ Refresh</button></div></div>${cards}`;
+    } else {
+      const savedBlock = ytSaved.length
+        ? `<div class="ytSecTitle"><span>★ Your Saved Library</span></div><div class="ytGrid">${ytSaved.slice(0, 4).map(v => ytCardHtml(v)).join('')}</div>`
+        : '';
+      const quickBlock = `<div class="ytSecTitle"><span>Quick Links</span></div><div class="ytGrid">${YT_QUICK_LINKS.map(v => ytCardHtml(v)).join('')}</div>`;
+      body.innerHTML = `<div class="ytStatus"><span>Add your YouTube API Key in ⚙ for live Trending &amp; Search</span><div class="row">${nowBtn}<button class="ytMini kgo" data-act="ytSetupToggle">⚙ API Setup</button></div></div>${savedBlock}${quickBlock}`;
+    }
+  } else if (ytTab === 'search'){
+    if (!apiKey){
+      body.innerHTML = `<div class="ytEmpty"><b>YouTube API Key Needed for Live Search</b><span>You can still paste any YouTube video or playlist link in the bar above, or add your free YouTube Data API v3 key in ⚙ API Setup.</span><div class="row">${nowBtn}<button class="ytMini kgo" data-act="ytSetupToggle">⚙ Open API Setup</button></div></div>`;
+    } else if (!ytSearchRes.length){
+      body.innerHTML = `<div class="ytEmpty"><b>${ytLastQuery ? `No results for "${escHtml(ytLastQuery)}"` : 'Search YouTube'}</b><span>Type keywords in the bar above (or use the ⌨ 3D keyboard) and press 🔍 Search.</span>${nowBtn}</div>`;
+    } else {
+      body.innerHTML = `<div class="ytStatus"><span>Results for “${escHtml(ytLastQuery)}”</span>${nowBtn}</div><div class="ytGrid">${ytSearchRes.map(v => ytCardHtml(v)).join('')}</div>`;
+    }
+  } else if (ytTab === 'library'){
+    const qBlock = `<div class="ytSecTitle"><span>⏭ Next-Up Queue (${ytQueue.length})</span>${ytQueue.length ? `<button class="ytMini" data-act="ytClearQueue">Clear</button>` : ''}</div>` +
+      (ytQueue.length ? `<div class="ytGrid">${ytQueue.map((v, i) => ytCardHtml(v, {inQueue: true, badge: '#' + (i + 1)})).join('')}</div>` : `<div class="ytEmpty">Queue is empty. Tap “+ Queue” on any video card.</div>`);
+    const sBlock = `<div class="ytSecTitle"><span>★ Bookmarks &amp; Playlists (${ytSaved.length})</span></div>` +
+      (ytSaved.length ? `<div class="ytGrid">${ytSaved.map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">No saved videos yet. Tap “☆ Save” while watching or on any card.</div>`);
+    const hBlock = `<div class="ytSecTitle"><span>🕒 Watch History (${ytHistory.length})</span>${ytHistory.length ? `<button class="ytMini" data-act="ytClearHistory">Clear</button>` : ''}</div>` +
+      (ytHistory.length ? `<div class="ytGrid">${ytHistory.slice(0, 12).map(v => ytCardHtml(v)).join('')}</div>` : `<div class="ytEmpty">Videos you watch appear here automatically.</div>`);
+    body.innerHTML = `<div class="ytStatus"><span>Saved locally in your browser</span>${nowBtn}</div>${qBlock}${sBlock}${hBlock}`;
+  } else if (ytTab === 'account'){
+    const cid = ytStrGet(YT_KEYS.client);
+    if (ytOAuthToken){
+      const likesHtml = ytOAuthLikes.length
+        ? `<div class="ytSecTitle"><span>👍 Your Liked Videos</span></div><div class="ytGrid">${ytOAuthLikes.map(v => ytCardHtml(v)).join('')}</div>`
+        : `<div class="ytEmpty">Signed in! No liked videos returned.</div>`;
+      body.innerHTML = `<div class="ytStatus"><span>✓ Signed in with Google (youtube.readonly)</span><div class="row">${nowBtn}<button class="ytMini" data-act="ytGoogleSignOut">Sign Out</button></div></div>${likesHtml}`;
+    } else {
+      body.innerHTML = `<div class="ytAcctCard">
+        <b style="font-size:20px">YouTube Account (Optional)</b>
+        <span style="color:var(--muted);font-size:15px">${cid ? 'Google OAuth Client ID is configured. Tap below to sign in with read-only YouTube access.' : 'Ready for later: add your Google OAuth Client ID in ⚙ API Setup to enable Sign In with Google (youtube.readonly).'}</span>
+        <div class="row">
+          <button data-act="ytGoogleSignIn" class="kgo">Sign In with Google</button>
+          <button data-act="ytSetupToggle">⚙ API Setup</button>
+          ${nowBtn}
+        </div>
+      </div>`;
+    }
+  }
+  requestAnimationFrame(() => measurePanel(vid));
+}
+
+async function ytFetchTrending(){
+  const key = ytStrGet(YT_KEYS.api);
+  if (!key) return ytRenderFeed();
+  q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><span>Loading trending videos…</span></div>`;
+  try {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=12&key=${encodeURIComponent(key)}`);
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error((d.error && d.error.message) || `HTTP ${r.status}`);
+    ytTrending = (d.items || []).map(x => ytRegisterItem({
+      id: x.id,
+      title: x.snippet && x.snippet.title,
+      channel: x.snippet && x.snippet.channelTitle,
+      thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
+    }));
+    ytRenderFeed();
+  } catch (err){
+    q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><b>Could not load Trending</b><span>${escHtml(err.message)}</span><button class="ytMini" data-act="ytSetupToggle">⚙ Check API Key</button></div>`;
+  }
+}
+
+async function ytRunSearch(rawQuery){
+  const text = (rawQuery !== undefined ? rawQuery : q(vid, '.ytInput').value).trim();
+  if (!text) return toast('Enter search keywords or a YouTube link');
+  q(vid, '.ytInput').value = text;
+  const directVid = parseId(text);
+  const directList = !directVid ? parsePlaylistId(text) : null;
+  if (directVid){
+    loadYT(directVid);
+    toast('Loaded video — tap Sound on or the player for audio');
+    return;
+  }
+  if (directList){
+    loadYT(directList, {id: directList, title: 'YouTube Playlist', channel: 'Playlist', isPlaylist: true});
+    toast('Loaded playlist');
+    return;
+  }
+  const key = ytStrGet(YT_KEYS.api);
+  ytLastQuery = text;
+  ytSetActiveTab('search');
+  if (!key){ toast('Add a YouTube API Key in ⚙ to search by keywords'); return; }
+  q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><span>Searching YouTube for “${escHtml(text)}”…</span></div>`;
+  try {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&q=${encodeURIComponent(text)}&key=${encodeURIComponent(key)}`);
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error((d.error && d.error.message) || `HTTP ${r.status}`);
+    ytSearchRes = (d.items || []).filter(x => x.id && x.id.videoId).map(x => ytRegisterItem({
+      id: x.id.videoId,
+      title: x.snippet && x.snippet.title,
+      channel: x.snippet && x.snippet.channelTitle,
+      thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
+    }));
+    ytRenderFeed();
+  } catch (err){
+    q(vid, '.ytBody').innerHTML = `<div class="ytEmpty"><b>Search failed</b><span>${escHtml(err.message)}</span><button class="ytMini" data-act="ytSetupToggle">⚙ Check API Key</button></div>`;
+  }
+}
+
+function ytPlayNext(auto = false){
+  if (ytQueue.length){
+    const next = ytQueue.shift();
+    ytStoreSet(YT_KEYS.queue, ytQueue);
+    loadYT(next.id, next);
+    toast('Playing next from queue: ' + next.title);
+    return;
+  }
+  const pool = ytTab === 'search' && ytSearchRes.length ? ytSearchRes : ytTrending.length ? ytTrending : YT_QUICK_LINKS;
+  if (!pool.length) return !auto && toast('Queue is empty');
+  const idx = ytCur ? pool.findIndex(x => x.id === ytCur.id) : -1;
+  const next = pool[(idx + 1) % pool.length];
+  if (next) loadYT(next.id, next);
+}
+
+function ytToggleDrawer(force){
+  const dr = q(vid, '.ytDrawer');
+  const show = force !== undefined ? force : dr.hidden;
+  dr.hidden = !show;
+  if (show){
+    q(vid, '.ytApiKeyIn').value = ytStrGet(YT_KEYS.api);
+    q(vid, '.ytClientIdIn').value = ytStrGet(YT_KEYS.client);
+  }
+  requestAnimationFrame(() => measurePanel(vid));
+}
+
+async function ytSaveAndTestKey(){
+  const key = q(vid, '.ytApiKeyIn').value.trim();
+  const cid = q(vid, '.ytClientIdIn').value.trim();
+  const msg = q(vid, '.ytKeyMsg');
+  ytStrSet(YT_KEYS.client, cid);
+  if (!key){
+    ytStrSet(YT_KEYS.api, '');
+    msg.className = 'ytKeyMsg err';
+    msg.textContent = 'Please paste a YouTube Data API v3 key first (Client ID saved if provided).';
+    return;
+  }
+  msg.className = 'ytKeyMsg';
+  msg.textContent = 'Testing YouTube Data API v3 key…';
+  try {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=1&key=${encodeURIComponent(key)}`);
+    const d = await r.json();
+    if (!r.ok || d.error){
+      const reason = (d.error && d.error.message) || `HTTP ${r.status}`;
+      msg.className = 'ytKeyMsg err';
+      msg.textContent = '✕ Key error: ' + reason;
+      return;
+    }
+    ytStrSet(YT_KEYS.api, key);
+    msg.className = 'ytKeyMsg ok';
+    msg.textContent = '✓ API Connected — Trending & Search are now live!';
+    ytTrending = [];
+    if (ytTab === 'home') ytFetchTrending(); else ytRenderFeed();
+  } catch (err){
+    msg.className = 'ytKeyMsg err';
+    msg.textContent = '✕ Network error: ' + (err.message || 'Could not reach YouTube API');
+  }
+}
+
+async function ytGoogleSignIn(){
+  const cid = ytStrGet(YT_KEYS.client);
+  if (!cid){
+    toast('Add your Google OAuth Client ID in ⚙ API Setup first');
+    ytToggleDrawer(true);
+    return;
+  }
+  try {
+    await loadScript('https://accounts.google.com/gsi/client');
+    if (!window.google || !google.accounts || !google.accounts.oauth2) throw new Error('Google Identity script unavailable');
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id: cid,
+      scope: 'https://www.googleapis.com/auth/youtube.readonly',
+      callback: async resp => {
+        if (resp.error || !resp.access_token){ toast('Google sign-in failed: ' + (resp.error || 'cancelled')); return; }
+        ytOAuthToken = resp.access_token;
+        toast('Signed in with Google');
+        try {
+          const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet&myRating=like&maxResults=12', {
+            headers: {Authorization: 'Bearer ' + ytOAuthToken}
+          });
+          const d = await r.json();
+          ytOAuthLikes = (d.items || []).map(x => ytRegisterItem({
+            id: x.id,
+            title: x.snippet && x.snippet.title,
+            channel: x.snippet && x.snippet.channelTitle,
+            thumb: x.snippet && x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default).url
+          }));
+        } catch {}
+        ytRenderFeed();
+      }
+    });
+    tc.requestAccessToken();
+  } catch (err){
+    toast('Could not start Google Sign-In: ' + (err.message || 'error'));
+  }
+}
+
+q(vid, '.ytInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); ytRunSearch(); }
+});
+YT_QUICK_LINKS.forEach(ytRegisterItem);
+ytHistory.forEach(ytRegisterItem);
+ytSaved.forEach(ytRegisterItem);
+ytQueue.forEach(ytRegisterItem);
+ytRenderFeed();
+if (ytStrGet(YT_KEYS.api)) ytFetchTrending();
 
 /* ---------- space world (mobile star budget + orientation cache) ---------- */
 let world = 'room', showSkel = true;
@@ -955,6 +1395,55 @@ const acts = {
     if (sfxOn){ initAudio(); uiTick('click'); }
   },
   ytLoadDefault: () => { loadYT(pendingYtId || DEFAULT_YT); toast('Loading YouTube… tap Play or 🔊 for sound'); },
+  ytSearch: () => ytRunSearch(),
+  ytOpenKb: () => { front(kb, -.12); toast('Type a YouTube search or link, then tap Play YT link'); },
+  ytSetupToggle: () => ytToggleDrawer(),
+  ytTestKey: () => ytSaveAndTestKey(),
+  ytClearKeys: () => {
+    ytStrSet(YT_KEYS.api, ''); ytStrSet(YT_KEYS.client, '');
+    q(vid, '.ytApiKeyIn').value = ''; q(vid, '.ytClientIdIn').value = '';
+    const msg = q(vid, '.ytKeyMsg'); msg.className = 'ytKeyMsg'; msg.textContent = 'Saved keys cleared.';
+    ytTrending = []; ytSearchRes = []; ytRenderFeed();
+  },
+  ytTab: e => ytSetActiveTab(e.dataset.tab),
+  ytRefreshTrending: () => ytFetchTrending(),
+  ytPick: e => {
+    const id = e.dataset.id; if (!id) return;
+    loadYT(id, ytItemPool.get(id));
+  },
+  ytQueueAdd: e => {
+    const it = ytItemPool.get(e.dataset.id); if (!it) return;
+    if (!ytQueue.some(x => x.id === it.id)){ ytQueue.push(it); ytStoreSet(YT_KEYS.queue, ytQueue); }
+    toast('Added to Next-Up Queue');
+    if (ytTab === 'library') ytRenderFeed();
+  },
+  ytQueueRem: e => {
+    ytQueue = ytQueue.filter(x => x.id !== e.dataset.id);
+    ytStoreSet(YT_KEYS.queue, ytQueue);
+    ytRenderFeed();
+  },
+  ytClearQueue: () => { ytQueue = []; ytStoreSet(YT_KEYS.queue, ytQueue); ytRenderFeed(); toast('Queue cleared'); },
+  ytClearHistory: () => { ytHistory = []; ytStoreSet(YT_KEYS.hist, ytHistory); ytRenderFeed(); toast('History cleared'); },
+  ytSaveItem: e => {
+    const it = ytItemPool.get(e.dataset.id); if (!it) return;
+    if (ytIsSaved(it.id)){ ytSaved = ytSaved.filter(x => x.id !== it.id); toast('Removed from Bookmarks'); }
+    else { ytSaved = [it, ...ytSaved]; toast('Saved to Library'); }
+    ytStoreSet(YT_KEYS.saved, ytSaved);
+    ytSyncSaveBtn();
+    ytRenderFeed();
+  },
+  ytSaveCur: () => {
+    if (!ytCur) return;
+    if (ytIsSaved(ytCur.id)){ ytSaved = ytSaved.filter(x => x.id !== ytCur.id); toast('Removed from Bookmarks'); }
+    else { ytSaved = [ytCur, ...ytSaved]; toast('Saved to Library'); }
+    ytStoreSet(YT_KEYS.saved, ytSaved);
+    ytSyncSaveBtn();
+  },
+  ytNext: () => ytPlayNext(false),
+  ytBackFeed: () => { ytShowView('feed'); ytRenderFeed(); },
+  ytResumePlayer: () => { if (ytCur) ytShowView('player'); },
+  ytGoogleSignIn: () => ytGoogleSignIn(),
+  ytGoogleSignOut: () => { ytOAuthToken = ''; ytOAuthLikes = []; ytRenderFeed(); toast('Signed out'); },
   play: () => { if (!ytId){ loadYT(pendingYtId || DEFAULT_YT); return; } ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'); },
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
@@ -994,7 +1483,12 @@ const acts = {
   key: e => { kText += e.dataset.k; kShow(); }, bksp: () => { kText = kText.slice(0, -1); kShow(); },
   kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; scheduleSave(); },
   kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
-  kYT: () => { const id = parseId(kText); if (!id) return toast('Type or paste a YouTube link first'); loadYT(id); front(vid); toast('Tap the video once for sound'); },
+  kYT: () => {
+    const raw = kText.trim();
+    if (!raw) return toast('Type a YouTube link or search keywords first');
+    front(vid);
+    ytRunSearch(raw);
+  },
   ringClose: () => hideRing(),
   psHere: () => { front(ps); if (!castV.srcObject) toast('Open the cast page on your Mac, then Menu → PS5 cast'); },
   psCode: () => { toggleMenu(true); $('#castCode').focus(); },
@@ -1005,7 +1499,7 @@ const acts = {
   snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; },
   sound: () => {
     if (!ps.element.hidden && psSound()) return toast('PS5 sound on');
-    if (!ytId) loadYT(pendingYtId || DEFAULT_YT);
+    if (!ytId) loadYT(pendingYtId || DEFAULT_YT); else ytShowView('player');
     ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid);
     toast('Tap the speaker / unmute icon on the video, then Done');
   },
@@ -1027,7 +1521,13 @@ const acts = {
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); scheduleSave(); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
   wx: e => { wx.element.hidden = !wx.element.hidden; if (!wx.element.hidden) measurePanel(wx); e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; scheduleSave(); },
-  load: () => { const id = parseId($('#url').value); if (!id) return toast('That does not look like a YouTube link'); loadYT(id); toggleMenu(false); toast('Loaded. Pinch Play, then tap Unmute on the video once for sound'); },
+  load: () => {
+    const raw = $('#url').value.trim();
+    if (!raw) return toast('Paste a YouTube link or search keywords');
+    toggleMenu(false);
+    front(vid);
+    ytRunSearch(raw);
+  },
   draw: () => { setMode('draw'); toast('Pinch and move to draw. Hand closer = nearer'); },
   game: () => startGame(),
   obj: () => { addObject(); toggleMenu(false); },
@@ -1095,7 +1595,7 @@ function twoHandScale(span){
 let touchDrag = false, bgPan = null;
 let downTap = null, lastTap = {o: null, t: 0, x: 0, y: 0};
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest('[data-act],input,iframe,#menu,.tbar,#ring,#shot,#start')) return;
+  if (e.target.closest('[data-act],input,iframe,.ytBody,.ytDrawer,#menu,.tbar,#ring,#shot,#start')) return;
   const p = e.target.closest('.panel');
   if (p){
     downTap = {o: p._obj, x: e.clientX, y: e.clientY, moved: false};
@@ -1310,7 +1810,7 @@ function pinchStart(size){
   if (o){ startDrag('obj', o, cur.x, cur.y); return; }
   const p = panelAt(cur.x, cur.y), now = performance.now();
   if (p && lastPinch.o === p && now - lastPinch.t < 450){ clearTimeout(playTimer); lastPinch = {o: null, t: 0}; focusToggle(p); return; }
-  if (p){ pend = {o: p, x: cur.x, y: cur.y, t: now, video: p === vid}; lastPinch = {o: p, t: now}; }
+  if (p){ pend = {o: p, x: cur.x, y: cur.y, t: now, video: p === vid && ytView === 'player'}; lastPinch = {o: p, t: now}; }
 }
 function pinchEnd(){
   pinching = false;
@@ -1460,7 +1960,7 @@ function saveLayout(){
 function restoreLayout(){
   homeYaw = yawOf(flatFwd());
   let L = null; try { L = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch {}
-  if (!L){ layout(); toast('Tap or pinch the YouTube card to load video, or drag space to look around'); return false; }
+  if (!L){ layout(); toast('Pick a video in YouTube or tap ⚙ to connect your API key'); return false; }
   for (const [k, v] of Object.entries(L.panels || {})){
     const o = NAMED[k]; if (!o || !v.p) continue;
     o.userData.dist = safeDistFor(o, v.d || o.userData.dist); o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
